@@ -6,7 +6,7 @@ erzeugt daraus einen gekennzeichneten KI-Entwurf und hakt die Zeile ab.
 Format je Zeile: `- [ ] Thema | Ressort | Format` — Ressort und Format sind optional.
 Neue Themen einfach unten anfügen; die Reihenfolge bestimmt die Priorität.
 
-- [ ] Wie Werkshallen-Displays Schichtinfo und Sicherheit verbinden | Smart City & Industrie | Analyse
+- [x] Wie Werkshallen-Displays Schichtinfo und Sicherheit verbinden | Smart City & Industrie | Analyse → 2026-07-28-wenn-die-halle-mitzaehlt
 - [ ] Was Screens-as-a-Service wirklich bedeutet | Digital Signage | Hintergrund
 - [ ] Wetterdaten als Taktgeber für Angebote in der Gastronomie | Tourismus & Gastronomie | Analyse
 - [ ] Barrierefreiheit an interaktiven Touchpoints | Digital Signage | Leitfaden
