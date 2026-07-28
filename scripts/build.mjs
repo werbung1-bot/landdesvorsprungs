@@ -56,6 +56,11 @@ function homePage(articles) {
   const gridItems = articles.slice(0, 3);
 
   const body = `
+<section class="wrap motto">
+  <h1>Land der Berge. Land der Screens.<br><span class="marke">Land des Vorsprungs.</span></h1>
+  <p class="lv-lead">Wo aus Bildschirmen intelligente Touchpoints werden: Analysen, Praxis und Netzwerk für die visuelle und digitale Zukunft der österreichischen Wirtschaft.</p>
+</section>
+
 <section class="wrap section">
   <div class="issue-row">
     <span class="lv-kicker">Startausgabe · Juli 2026</span>

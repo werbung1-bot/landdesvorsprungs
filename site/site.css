@@ -279,6 +279,18 @@
   text-transform: uppercase; color: rgba(255, 255, 255, 0.42);
 }
 
+/* ── Motto (Startseite, Anklang an die Bundeshymne) ── */
+.motto { padding-top: var(--space-11); }
+.motto h1 {
+  font-size: clamp(38px, 5.2vw, 58px);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tightest);
+  line-height: 1.06;
+  max-width: 1000px;
+}
+.motto .marke { color: var(--rot-500); }
+.motto .lv-lead { margin-top: var(--space-6); max-width: 680px; }
+
 /* ── Abschnitts-Rhythmus ── */
 .section { padding-top: var(--space-11); }
 .section:last-child { padding-bottom: 0; }
@@ -305,4 +317,5 @@
   .podcast-hero h1 { font-size: var(--size-47); }
   .site-footer .cols { grid-template-columns: 1fr 1fr; }
   .header-cta { display: none; }
+  .motto br { display: none; }
 }
