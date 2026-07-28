@@ -95,8 +95,10 @@ ${extraScript}
 
 /* ── Bausteine ── */
 
-export const mediaFrame = ({ ratio = "3 / 2", label = "Bildfläche", dark = false }) =>
-  `<div class="media-frame${dark ? " media-frame--dark" : ""}" style="aspect-ratio: ${ratio}"><span>${esc(label)}</span></div>`;
+export const mediaFrame = ({ ratio = "3 / 2", label = "Bildfläche", dark = false, src = "" }) =>
+  `<div class="media-frame${dark ? " media-frame--dark" : ""}" style="aspect-ratio: ${ratio}">${
+    src ? `<img src="${src}" alt="" loading="lazy">` : `<span>${esc(label)}</span>`
+  }</div>`;
 
 export const sectionHeading = ({ kicker, title, description = "", action = "", dark = false, tag = "h2" }) => `
 <div class="section-heading${dark ? " section-heading--dark" : ""}">
@@ -122,7 +124,7 @@ export function articleCard(a, rel, { layout = "stack", standfirst = true } = {}
   const badge = a.status === "entwurf" ? `<span class="badge badge--warning">KI-Entwurf</span>` : a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
   return `
 <a class="article-card${cls}" href="${rel}artikel/${a.slug}/index.html" data-ressort="${esc(a.ressort)}">
-  ${mediaFrame({ ratio, label: "Bildfläche" })}
+  ${mediaFrame({ ratio, src: `${rel}assets/bilder/${a.slug}.svg` })}
   <div class="ac-body">
     <div class="ac-top">
       <span class="lv-kicker">${esc(a.ressort)}</span>

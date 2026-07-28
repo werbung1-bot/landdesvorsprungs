@@ -58,6 +58,10 @@ tags: Schlagwort, Schlagwort
 Beitragstext in Markdown (##-Zwischenüberschriften, Listen, > Zitate).
 ```
 
+## Bildwelt
+
+Die Marke verlangt dokumentarisches Fotomaterial echter österreichischer Orte — und sagt ausdrücklich: kein Bildmaterial ist besser als das falsche. Bis echte Fotografie existiert, erzeugt der Build deshalb **generative Signage-Raster** ([scripts/bilder.mjs](scripts/bilder.mjs)): abstrakte, deterministische Illustrationen aus dem Token-Farbraum, Akzentfarbe je Ressort, klar als Illustration gekennzeichnet. Keine KI-Fotos, die reale Orte vortäuschen.
+
 ## Design-System ansehen
 
 - Klickbare Plattform-Vorlage: `design-system/ui_kits/plattform/index.html`

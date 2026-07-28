@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatDate, markdownToHtml, parseArticleFile, readingTime, esc } from "./markdown.mjs";
 import { articleCard, detailList, mediaFrame, newsletter, newsletterScript, note, page, sectionHeading, RESSORTS } from "./templates.mjs";
+import { artikelBild, podcastArtwork } from "./bilder.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -96,7 +97,7 @@ function homePage(articles) {
       <div><a class="btn btn--secondary" href="${rel}podcast/index.html">Zum Podcast</a></div>
     </div>
     <div>
-      ${mediaFrame({ ratio: "1 / 1", label: "Podcast-Artwork", dark: true })}
+      ${mediaFrame({ ratio: "1 / 1", dark: true, src: `${rel}assets/bilder/podcast-artwork.svg` })}
     </div>
   </div>
 </section>
@@ -205,8 +206,8 @@ function articlePage(a, articles) {
   ${entwurfNote}
 
   <div style="margin-top: var(--space-8)">
-    ${mediaFrame({ ratio: "16 / 7", label: `Bildfläche · ${a.ressort}` })}
-    <p class="media-caption">Bildunterschrift · Kein Bildmaterial vorhanden</p>
+    ${mediaFrame({ ratio: "16 / 7", src: `${rel}assets/bilder/${a.slug}.svg` })}
+    <p class="media-caption">Illustration · Generatives Signage-Raster im Markenfarbraum</p>
   </div>
 
   <div class="article-layout">
@@ -250,7 +251,7 @@ function podcastPage() {
       </div>
     </div>
     <div>
-      ${mediaFrame({ ratio: "1 / 1", label: "Podcast-Artwork", dark: true })}
+      ${mediaFrame({ ratio: "1 / 1", dark: true, src: `${rel}assets/bilder/podcast-artwork.svg` })}
     </div>
   </div>
 </section>
@@ -406,6 +407,13 @@ async function build() {
   await cp(path.join(ROOT, "design-system", "styles.css"), path.join(DIST, "assets", "ds", "styles.css"));
   await cp(path.join(ROOT, "design-system", "tokens"), path.join(DIST, "assets", "ds", "tokens"), { recursive: true });
   await cp(path.join(ROOT, "site", "site.css"), path.join(DIST, "assets", "site.css"));
+
+  // Generative Bildwelt: ein Signage-Raster je Beitrag plus Podcast-Artwork
+  await mkdir(path.join(DIST, "assets", "bilder"), { recursive: true });
+  for (const a of articles) {
+    await writeFile(path.join(DIST, "assets", "bilder", `${a.slug}.svg`), artikelBild(a.slug, a.ressort));
+  }
+  await writeFile(path.join(DIST, "assets", "bilder", "podcast-artwork.svg"), podcastArtwork());
 
   const pages = [
     ["index.html", homePage(articles)],
