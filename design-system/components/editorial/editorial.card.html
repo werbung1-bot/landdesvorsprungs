@@ -1,0 +1,64 @@
+<!-- @dsCard group="Components" viewport="700x760" name="Editorial" subtitle="SectionHeading, ArticleCard, EpisodeCard, EventCard, PullQuote, StatBlock, MediaFrame, NewsletterSignup" -->
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.470.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px 22px}.stack{display:flex;flex-direction:column;gap:26px}.lbl{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px}</style>
+</head><body><div id="root"></div>
+<script type="text/babel">
+const NS = window.LandDesVorsprungsDesignSystem_44837b;
+const { SectionHeading, ArticleCard, EpisodeCard, EventCard, PullQuote, StatBlock, MediaFrame, NewsletterSignup, Button } = NS;
+function Demo(){
+  return (<div className="stack">
+    <div><div className="lbl">SectionHeading</div>
+      <SectionHeading kicker="Schwerpunkt" title="Retail & Handel" description="Personalisierte Screen-Ansprache und KI-gestützte Angebotsanpassung am POS." action={<Button variant="link">Alle Beiträge</Button>} />
+    </div>
+    <div><div className="lbl">ArticleCard — feature · stack · row</div>
+      <div style={{display:"grid",gridTemplateColumns:"1.4fr 1fr",gap:26,alignItems:"start"}}>
+        <ArticleCard layout="feature" topic="Retail & Handel" title="Wenn der Screen den Preis kennt" standfirst="Ein Salzburger Händler lässt ein KI-Modell entscheiden, welches Angebot wann auf welcher Fläche läuft." author="Miriam Hofer" date="18. Juli 2026" readingTime="9 Min." onClick={()=>{}} />
+        <div style={{display:"flex",flexDirection:"column",gap:22}}>
+          <ArticleCard topic="Tourismus" title="Besucherlenkung im Zillertal" standfirst="Dynamische Displays verteilen Gäste über den Tag." date="14. Juli" readingTime="6 Min." onClick={()=>{}} />
+          <ArticleCard layout="row" topic="Smart City" title="Linz testet Echtzeit-Bürgerinfo" date="09. Juli" readingTime="4 Min." onClick={()=>{}} />
+        </div>
+      </div>
+    </div>
+    <div><div className="lbl">EpisodeCard — hell / dunkel</div>
+      <EpisodeCard number={12} title="Screens, die mitdenken" guest="Katrin Berger" role="CMO, Interspar" duration="26 Min." date="11. Juli" onPlay={()=>{}} />
+      <div style={{background:"var(--ink-900)",padding:"6px 18px",marginTop:14,borderRadius:"var(--radius-md)"}}>
+        <EpisodeCard tone="dark" number={11} title="KI im Tourismusbüro" guest="Georg Pichler" role="Innovation Lead, Tirol Werbung" duration="24 Min." date="04. Juli" playing onPlay={()=>{}} style={{borderBottom:"none"}} />
+      </div>
+    </div>
+    <div><div className="lbl">EventCard</div>
+      <div style={{display:"flex",flexDirection:"column",gap:12}}>
+        <EventCard day="18" month="Sep" title="Vorsprung-Lunch Wien" format="Lunch" city="Wien" time="12:00–14:00" seats="6 Plätze frei" onRegister={()=>{}} />
+        <EventCard day="02" month="Okt" title="Roundtable: KI im Tourismus" format="Digital" city="Online" time="16:00–17:00" status="full" />
+      </div>
+    </div>
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:26}}>
+      <div><div className="lbl">PullQuote</div>
+        <PullQuote quote="Ein Screen ohne Daten ist ein Plakat mit Stromrechnung." attribution="Katrin Berger" role="CMO, Interspar" />
+      </div>
+      <div><div className="lbl">StatBlock</div>
+        <div style={{display:"flex",gap:26}}>
+          <StatBlock value="38" unit="%" label="der Händler planen KI-gesteuerte Screens bis 2027." source="LdV Signage-Report 2026" />
+          <StatBlock value="1.240" label="Signage-Flächen im Test-Panel." source="Erhebung Q2 2026" />
+        </div>
+      </div>
+    </div>
+    <div><div className="lbl">MediaFrame — Platzhalter · dunkel · Akzent</div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14}}>
+        <MediaFrame ratio="16 / 9" label="Bildfläche" />
+        <MediaFrame ratio="16 / 9" tone="dark" label="Screen am POS" />
+        <MediaFrame ratio="16 / 9" tone="accent" label="Kampagne" />
+      </div>
+    </div>
+    <div><div className="lbl">NewsletterSignup</div>
+      <NewsletterSignup onSubmit={()=>{}} />
+    </div>
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Demo />);
+setTimeout(()=>window.lucide&&window.lucide.createIcons({nameAttr:"data-lucide"}),60);
+</script></body></html>

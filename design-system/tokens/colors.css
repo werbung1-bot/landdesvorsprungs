@@ -1,0 +1,98 @@
+/* COLORS — Land des Vorsprungs
+   Anchor: Austrian rot-weiß-rot. Ink is a cool alpine near-black, paper is warm
+   (printed-magazine white). Rot = brand/editorial signal. Blau = data & KI.
+   Grün = alpine/positive. Bernstein = attention. */
+:root {
+  /* Ink (cool near-black neutrals) */
+  --ink-900: #0c1013;
+  --ink-800: #171c21;
+  --ink-700: #2a3239;
+  --ink-600: #48535d;
+  --ink-500: #6b7783;
+  --ink-400: #98a3ae;
+  --ink-300: #c3cbd3;
+  --ink-200: #e0e5ea;
+  --ink-100: #eff2f5;
+
+  /* Paper (warm print whites) */
+  --paper-000: #ffffff;
+  --paper-050: #fbfaf8;
+  --paper-100: #f4f1ec;
+  --paper-200: #e9e4db;
+
+  /* Rot — Signalrot (brand primary) */
+  --rot-800: #6d0716;
+  --rot-700: #8e0a1d;
+  --rot-600: #b80d26;
+  --rot-500: #e4002b;
+  --rot-400: #f4425f;
+  --rot-200: #f9bcc5;
+  --rot-100: #fce3e7;
+
+  /* Blau — Datenblau (KI, charts, links) */
+  --blau-700: #0a3aa8;
+  --blau-600: #0b4bd4;
+  --blau-500: #0b5fff;
+  --blau-300: #7fa8ff;
+  --blau-100: #e5edff;
+
+  /* Grün — Alpin */
+  --gruen-700: #10513b;
+  --gruen-500: #1f8a63;
+  --gruen-100: #e1f2ea;
+
+  /* Bernstein */
+  --bernstein-600: #b5760a;
+  --bernstein-500: #e39a0c;
+  --bernstein-100: #fcf0d9;
+
+  /* ── Semantic: text ── */
+  --text-strong: var(--ink-900);
+  --text-body: var(--ink-800);
+  --text-secondary: var(--ink-600);
+  --text-muted: var(--ink-500);
+  --text-faint: var(--ink-400);
+  --text-inverse: var(--paper-050);
+  --text-inverse-muted: #9aa6b1;
+  --text-accent: var(--rot-500);
+  --text-link: var(--blau-600);
+  --text-link-hover: var(--blau-700);
+  --text-on-accent: #ffffff;
+
+  /* ── Semantic: surfaces ── */
+  --surface-page: var(--paper-050);
+  --surface-card: var(--paper-000);
+  --surface-sunken: var(--paper-100);
+  --surface-raised: var(--paper-000);
+  --surface-inverse: var(--ink-900);
+  --surface-inverse-2: var(--ink-800);
+  --surface-accent: var(--rot-500);
+  --surface-accent-soft: var(--rot-100);
+  --surface-data-soft: var(--blau-100);
+  --surface-hover: var(--ink-100);
+  --surface-press: var(--ink-200);
+  --surface-disabled: var(--paper-200);
+
+  /* ── Semantic: borders ── */
+  --border-hairline: #e3e0d9;
+  --border-subtle: var(--ink-200);
+  --border-strong: var(--ink-900);
+  --border-accent: var(--rot-500);
+  --border-inverse: #2b3338;
+  --focus-ring: var(--blau-500);
+
+  /* ── Semantic: status ── */
+  --status-success-fg: var(--gruen-700);
+  --status-success-bg: var(--gruen-100);
+  --status-warning-fg: var(--bernstein-600);
+  --status-warning-bg: var(--bernstein-100);
+  --status-danger-fg: var(--rot-700);
+  --status-danger-bg: var(--rot-100);
+  --status-info-fg: var(--blau-700);
+  --status-info-bg: var(--blau-100);
+
+  /* ── Pillar accents (Magazin / Podcast / Netzwerk) ── */
+  --pillar-magazin: var(--rot-500);
+  --pillar-podcast: var(--ink-900);
+  --pillar-netzwerk: var(--blau-500);
+}

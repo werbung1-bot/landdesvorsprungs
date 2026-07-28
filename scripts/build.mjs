@@ -1,0 +1,461 @@
+// Statischer Site-Generator für Land des Vorsprungs.
+// Liest content/artikel/*.md, rendert dist/ auf Basis des Design-Systems.
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { formatDate, markdownToHtml, parseArticleFile, readingTime, esc } from "./markdown.mjs";
+import { articleCard, detailList, mediaFrame, newsletter, newsletterScript, note, page, sectionHeading, RESSORTS } from "./templates.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = path.join(ROOT, "dist");
+
+/* ── Inhalte laden ── */
+async function loadArticles() {
+  const dir = path.join(ROOT, "content", "artikel");
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".md")).sort().reverse();
+  const articles = [];
+  for (const file of files) {
+    const source = await readFile(path.join(dir, file), "utf8");
+    const { meta, body } = parseArticleFile(source);
+    if (!meta.titel) {
+      console.warn(`⚠ ${file}: kein Titel im Frontmatter — übersprungen`);
+      continue;
+    }
+    articles.push({
+      slug: file.replace(/\.md$/, ""),
+      titel: meta.titel,
+      standfirst: meta.standfirst ?? "",
+      ressort: meta.ressort ?? "Digital Signage",
+      format: meta.format ?? "",
+      autor: meta.autor ?? "Redaktion",
+      datum: meta.datum ?? "",
+      datumText: formatDate(meta.datum ?? ""),
+      status: (meta.status ?? "entwurf").toLowerCase(),
+      tags: (meta.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean),
+      generator: meta.generator ?? "",
+      lesezeit: readingTime(body),
+      html: markdownToHtml(body),
+    });
+  }
+  // Neueste zuerst; bei gleichem Datum stehen veröffentlichte Beiträge vor Entwürfen.
+  return articles.sort(
+    (a, b) =>
+      b.datum.localeCompare(a.datum) ||
+      (a.status === "veröffentlicht" ? 0 : 1) - (b.status === "veröffentlicht" ? 0 : 1) ||
+      a.slug.localeCompare(b.slug)
+  );
+}
+
+/* ── Seiten ── */
+
+function homePage(articles) {
+  const rel = "./";
+  const [lead, ...rest] = articles;
+  const asideItems = rest.slice(0, 3);
+  const gridItems = articles.slice(0, 3);
+
+  const body = `
+<section class="wrap section">
+  <div class="issue-row">
+    <span class="lv-kicker">Startausgabe · Juli 2026</span>
+    <div class="line"></div>
+    <span class="badge badge--accent-soft">Vorschau</span>
+  </div>
+  <div class="lead-grid">
+    ${articleCard(lead, rel, { layout: "feature" })}
+    <div class="lead-aside">
+      <span class="lv-kicker" style="color: var(--text-muted)">Aktuell</span>
+      ${asideItems.map((a) => `<div class="aside-item">${articleCard(a, rel, { layout: "row", standfirst: false })}</div>`).join("\n      ")}
+      <a class="btn btn--link" href="${rel}magazin/index.html">Alle Beiträge ansehen</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  ${sectionHeading({
+    kicker: "Schwerpunkte",
+    title: "Wo KI auf Screens trifft",
+    description: "Case Studies, Marktanalysen und Leitfäden aus Handel, Tourismus, Industrie und Verwaltung.",
+    action: `<a class="btn btn--secondary btn--sm" href="${rel}magazin/index.html">Zum Magazin</a>`,
+  })}
+  <div class="tag-row" style="margin: var(--space-7) 0 var(--space-9)">
+    ${RESSORTS.filter((r) => r !== "In eigener Sache").map((r) => `<a class="tag" href="${rel}magazin/index.html?thema=${encodeURIComponent(r)}">${esc(r)}</a>`).join("\n    ")}
+  </div>
+  <div class="grid-3">
+    ${gridItems.map((a) => articleCard(a, rel)).join("\n    ")}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="split-2">
+    <div style="display: flex; flex-direction: column; gap: var(--space-6)">
+      <span class="lv-kicker">Vorsprung im Gespräch</span>
+      <h2 style="font-size: var(--size-38)">Die Stimmen des Wandels</h2>
+      <p class="lv-lead" style="font-size: var(--size-18)">20 bis 30 Minuten mit CMOs, Innovation-Leadern, KI-Entwickler:innen und Signage-Profis aus Österreich.</p>
+      ${note("Status", "Die ersten Folgen sind in Produktion. Erscheint alle zwei Wochen, donnerstags.")}
+      <div><a class="btn btn--secondary" href="${rel}podcast/index.html">Zum Podcast</a></div>
+    </div>
+    <div>
+      ${mediaFrame({ ratio: "1 / 1", label: "Podcast-Artwork", dark: true })}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  ${newsletter({ id: "brief" })}
+</section>`;
+
+  return page({
+    rel,
+    current: "start",
+    title: "Land des Vorsprungs — KI & Digital Signage in Österreich",
+    description: "Die unabhängige österreichische Medien- und Netzwerkplattform an der Schnittstelle von Künstlicher Intelligenz und Digital Signage.",
+    body,
+    extraScript: newsletterScript,
+  });
+}
+
+function magazinPage(articles) {
+  const rel = "../";
+  const body = `
+<section class="wrap section">
+  ${sectionHeading({
+    kicker: "Das Magazin",
+    title: "Wissens-Hub",
+    description: "Case Studies, Marktanalysen, Interviews und Trendberichte — übersetzt in wirtschaftlichen Nutzen.",
+    tag: "h1",
+  })}
+  <div class="tag-row" style="margin: var(--space-8) 0 var(--space-9)">
+    <button class="tag" data-thema="Alle Themen" aria-pressed="true" type="button">Alle Themen</button>
+    ${RESSORTS.map((r) => `<button class="tag" data-thema="${esc(r)}" aria-pressed="false" type="button">${esc(r)}</button>`).join("\n    ")}
+  </div>
+  <div class="grid-3" id="artikel-grid">
+    ${articles.map((a) => articleCard(a, rel)).join("\n    ")}
+  </div>
+  <p class="lv-lead" id="leer-hinweis" hidden style="padding-top: var(--space-9)">In diesem Ressort liegen noch keine Beiträge vor.</p>
+</section>`;
+
+  const filterScript = `
+<script>
+(function () {
+  var tags = Array.from(document.querySelectorAll(".tag[data-thema]"));
+  var cards = Array.from(document.querySelectorAll("#artikel-grid .article-card"));
+  var empty = document.getElementById("leer-hinweis");
+  function apply(thema) {
+    tags.forEach(function (t) { t.setAttribute("aria-pressed", String(t.dataset.thema === thema)); });
+    var shown = 0;
+    cards.forEach(function (c) {
+      var hit = thema === "Alle Themen" || c.dataset.ressort === thema;
+      c.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    });
+    if (empty) empty.hidden = shown > 0;
+  }
+  tags.forEach(function (t) { t.addEventListener("click", function () { apply(t.dataset.thema); }); });
+  var wanted = new URLSearchParams(location.search).get("thema");
+  if (wanted && tags.some(function (t) { return t.dataset.thema === wanted; })) apply(wanted);
+})();
+</script>`;
+
+  return page({
+    rel,
+    current: "magazin",
+    title: "Magazin — Land des Vorsprungs",
+    description: "Alle Beiträge: Case Studies, Marktanalysen und Leitfäden zu KI und Digital Signage in Österreich.",
+    body,
+    extraScript: filterScript,
+  });
+}
+
+function articlePage(a, articles) {
+  const rel = "../../";
+  const others = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
+  const badge = a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
+  const entwurfBadge = a.status === "entwurf" ? `<span class="badge badge--warning">KI-Entwurf</span>` : "";
+  const entwurfNote =
+    a.status === "entwurf"
+      ? note(
+          "KI-generierter Entwurf",
+          "Dieser Beitrag wurde automatisiert erstellt" + (a.generator ? ` (${a.generator})` : "") + ". Fakten, Namen und Zahlen sind nicht verifiziert und vor einer Veröffentlichung redaktionell zu prüfen."
+        )
+      : "";
+
+  const body = `
+<article class="wrap section">
+  <nav class="breadcrumb" aria-label="Pfad">
+    <a href="${rel}magazin/index.html">Magazin</a>
+    <span class="sep">/</span>
+    <a href="${rel}magazin/index.html?thema=${encodeURIComponent(a.ressort)}">${esc(a.ressort)}</a>
+    ${a.format ? `<span class="sep">/</span><span class="current">${esc(a.format)}</span>` : ""}
+  </nav>
+
+  <header class="article-head">
+    <div class="ah-top">
+      <span class="lv-kicker">${esc(a.ressort)}</span>
+      ${badge}
+      ${entwurfBadge}
+    </div>
+    <h1>${esc(a.titel)}</h1>
+    <p class="lv-lead">${esc(a.standfirst)}</p>
+    <div class="article-meta">
+      <span>${esc(a.autor)} · ${esc(a.datumText)} · ${esc(a.lesezeit)}</span>
+    </div>
+  </header>
+
+  ${entwurfNote}
+
+  <div style="margin-top: var(--space-8)">
+    ${mediaFrame({ ratio: "16 / 7", label: `Bildfläche · ${a.ressort}` })}
+    <p class="media-caption">Bildunterschrift · Kein Bildmaterial vorhanden</p>
+  </div>
+
+  <div class="article-layout">
+    <div class="article-body">
+      ${a.html}
+      ${a.tags.length ? `<div class="article-tags">${a.tags.map((t) => `<span class="tag" style="cursor: default">${esc(t)}</span>`).join("")}</div>` : ""}
+    </div>
+    <aside class="article-aside">
+      <div class="aside-head"><span class="lv-kicker" style="color: var(--text-muted)">Weiterlesen</span></div>
+      ${others.map((x) => `<div class="aside-item">${articleCard(x, rel, { layout: "row", standfirst: false })}</div>`).join("\n      ")}
+    </aside>
+  </div>
+</article>
+
+<section class="wrap section">
+  ${newsletter({ light: true, title: "Mehr davon im Vorsprung-Brief", description: "Donnerstags: was hinter den Projekten steckt, die es in kein Pressefoto schaffen." })}
+</section>`;
+
+  return page({
+    rel,
+    current: "magazin",
+    title: `${a.titel} — Land des Vorsprungs`,
+    description: a.standfirst || a.titel,
+    body,
+    extraScript: newsletterScript,
+  });
+}
+
+function podcastPage() {
+  const rel = "../";
+  const body = `
+<section class="podcast-hero">
+  <div class="wrap">
+    <div class="ph-main">
+      <span class="lv-kicker" style="color: var(--rot-400)">Der Podcast</span>
+      <h1>Vorsprung<br>im Gespräch</h1>
+      <p class="lv-lead">20 bis 30 Minuten mit CMOs, Innovation-Leadern, KI-Entwickler:innen und Digital-Signage-Expert:innen aus Österreich. Alle zwei Wochen, donnerstags.</p>
+      <div class="ph-actions">
+        <span class="badge badge--inverse">In Produktion</span>
+        <a class="btn btn--inverse" href="${rel}netzwerk/index.html#partner">Gast werden</a>
+      </div>
+    </div>
+    <div>
+      ${mediaFrame({ ratio: "1 / 1", label: "Podcast-Artwork", dark: true })}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  ${sectionHeading({
+    kicker: "Alle Folgen",
+    title: "Episoden",
+    description: "Aus jeder Folge entstehen Video-Snacks für LinkedIn, YouTube Shorts und TikTok.",
+  })}
+  <div class="empty-state">
+    <p class="lv-lead">Die ersten Folgen sind in Produktion. Sobald sie erscheinen, finden Sie hier alle Episoden — mit Gästen aus Handel, Tourismus, Industrie und Verwaltung.</p>
+    ${detailList([
+      ["Format", "Interview, 20 bis 30 Minuten pro Episode"],
+      ["Rhythmus", "Alle zwei Wochen, donnerstags"],
+      ["Gäste", "Entscheider:innen und Tech-Pioniere aus Österreich"],
+      ["Distribution", "Podcast-Plattformen und Video-Snacks für LinkedIn, YouTube Shorts, TikTok"],
+    ])}
+    <a class="btn btn--secondary" href="${rel}netzwerk/index.html#brief">Start nicht verpassen — Vorsprung-Brief abonnieren</a>
+  </div>
+</section>`;
+
+  return page({
+    rel,
+    current: "podcast",
+    title: "Vorsprung im Gespräch — der Podcast von Land des Vorsprungs",
+    description: "Der Podcast über KI und Digital Signage in Österreich: Interviews mit Entscheider:innen und Tech-Pionieren.",
+    body,
+  });
+}
+
+function netzwerkPage() {
+  const rel = "../";
+  const body = `
+<section class="wrap section">
+  ${sectionHeading({
+    kicker: "Das Netzwerk",
+    title: "Der B2B-Knotenpunkt",
+    description: "Die Brücke zwischen Angebot und Nachfrage: Newsletter, Community und Formate in Wien, Linz, Salzburg, Graz und Innsbruck.",
+    tag: "h1",
+  })}
+</section>
+
+<section class="wrap section" id="formate">
+  ${sectionHeading({ kicker: "Events & Formate", title: "Was das Netzwerk trägt" })}
+  <div class="split-2" style="margin-top: var(--space-8)">
+    <div>
+      ${detailList([
+        ["Der Vorsprung-Brief", "Wöchentliches Briefing mit News, Trends und Event-Hinweisen der Branche — donnerstags"],
+        ["LinkedIn-Community", "Zentrale Anlaufstelle für täglichen Austausch und Branchen-Diskussionen"],
+        ["Vorsprung-Roundtable", "Digitale Webinare und Expertentalks"],
+        ["Vorsprung-Lunch", "Lunch- und Abend-Events in Wien, Linz, Salzburg, Graz und Innsbruck"],
+      ])}
+      <div style="margin-top: var(--space-6)">
+        ${note("Termine", "Die ersten Termine werden mit dem Start der Plattform angekündigt — zuerst im Vorsprung-Brief.")}
+      </div>
+    </div>
+    <div class="panel-sunken" id="partner">
+      <span class="lv-kicker">Partner werden</span>
+      <h3>Sichtbar als Experte, nicht als Werbefläche</h3>
+      <p class="lv-prose">Partner-Beiträge, Podcast-Auftritte und Event-Sponsoring — für Tech-Anbieter und Agenturen, die im österreichischen Markt Autorität aufbauen wollen.</p>
+      ${detailList([
+        ["Partner-Beiträge", "Fachbeiträge im Magazin, klar gekennzeichnet"],
+        ["Podcast-Auftritte", "Als Gast in „Vorsprung im Gespräch“"],
+        ["Event-Sponsoring", "Roundtables und Vorsprung-Lunches"],
+      ])}
+      ${note("Kontakt", "Das Partnerprogramm startet mit der Plattform. Anfragen sind ab dem offiziellen Start möglich — Details folgen im Vorsprung-Brief.")}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  ${newsletter({ id: "brief" })}
+</section>`;
+
+  return page({
+    rel,
+    current: "netzwerk",
+    title: "Netzwerk — Land des Vorsprungs",
+    description: "Der Vorsprung-Brief, die LinkedIn-Community und Events in Wien, Linz, Salzburg, Graz und Innsbruck.",
+    body,
+    extraScript: newsletterScript,
+  });
+}
+
+function ueberPage() {
+  const rel = "../";
+  const body = `
+<section class="wrap section">
+  ${sectionHeading({
+    kicker: "Über das Medium",
+    title: "Wo aus Screens intelligente Touchpoints werden",
+    tag: "h1",
+  })}
+  <div class="article-layout" style="margin-top: var(--space-9)">
+    <div class="article-body">
+      <p><strong>Land des Vorsprungs</strong> ist die unabhängige österreichische Medien- und Netzwerkplattform an der Schnittstelle von Künstlicher Intelligenz und Digital Signage.</p>
+      <p>Intelligente Datenverarbeitung trifft auf dynamische visuelle Touchpoints: Screens, Screens-as-a-Service, interaktive Displays. Diese Verschmelzung verändert den Wirtschaftsstandort Österreich nachhaltig — vom Handel über Tourismus und Gastronomie bis zur Industrie. Wir beleuchten diese Entwicklung als unabhängiges Medium: mit praxisnahen Case Studies, Marktanalysen und einem Netzwerk, das Anbieter und Anwender zusammenbringt.</p>
+      <h2>Drei Säulen, eine Plattform</h2>
+      <p>Das <strong>Magazin</strong> übersetzt komplexe Technologie in greifbaren wirtschaftlichen Nutzen. Der <strong>Podcast</strong> „Vorsprung im Gespräch“ gibt Entscheidern und Tech-Pionieren eine Bühne. Das <strong>Netzwerk</strong> verbindet Angebot und Nachfrage — über den Vorsprung-Brief, die LinkedIn-Community und Events in den Wirtschaftszentren.</p>
+      <h2>Der Name</h2>
+      <p>Eine selbstbewusste Anlehnung an die Bundeshymne — „Land der Berge, Land am Strome“. Tradition, verbunden mit digitaler Zukunftsfähigkeit: ein Name, der sofortige Wiedererkennung erzeugt und Haltung zeigt.</p>
+    </div>
+    <aside class="article-aside">
+      <div class="aside-head"><span class="lv-kicker" style="color: var(--text-muted)">Grundsätze</span></div>
+      ${detailList([
+        ["Österreich-Fokus", "Konkrete Praxis heimischer Betriebe statt abstrakter Tech-Trends"],
+        ["Das Zusammenspiel", "Nicht Hardware oder Software allein — der Punkt, an dem Screens intelligent werden"],
+        ["Belegt statt behauptet", "Jede Zahl braucht eine Quelle; Unbelegtes wird als Platzhalter markiert"],
+      ])}
+    </aside>
+  </div>
+</section>`;
+
+  return page({
+    rel,
+    current: "",
+    title: "Über das Medium — Land des Vorsprungs",
+    description: "Was Land des Vorsprungs ist: Magazin, Podcast und Netzwerk für KI und Digital Signage in Österreich.",
+    body,
+  });
+}
+
+function legalPage({ slug, title, fields }) {
+  const rel = "../";
+  const body = `
+<section class="wrap section">
+  ${sectionHeading({ kicker: "Rechtliches", title, tag: "h1" })}
+  <div style="max-width: var(--container-narrow); margin-top: var(--space-9); display: flex; flex-direction: column; gap: var(--space-7)">
+    ${note("Platzhalter", "Diese Seite ist noch nicht befüllt. Die folgenden Angaben sind vor der Veröffentlichung der Website zu ergänzen.")}
+    ${detailList(fields)}
+  </div>
+</section>`;
+
+  return page({
+    rel,
+    current: "",
+    title: `${title} — Land des Vorsprungs`,
+    description: `${title} von Land des Vorsprungs.`,
+    body,
+  });
+}
+
+/* ── Build ── */
+async function build() {
+  const started = Date.now();
+  const articles = await loadArticles();
+
+  await rm(DIST, { recursive: true, force: true });
+  await mkdir(path.join(DIST, "assets", "ds"), { recursive: true });
+
+  // Design-System-Tokens als eigenständiges Stylesheet-Bundle kopieren
+  await cp(path.join(ROOT, "design-system", "styles.css"), path.join(DIST, "assets", "ds", "styles.css"));
+  await cp(path.join(ROOT, "design-system", "tokens"), path.join(DIST, "assets", "ds", "tokens"), { recursive: true });
+  await cp(path.join(ROOT, "site", "site.css"), path.join(DIST, "assets", "site.css"));
+
+  const pages = [
+    ["index.html", homePage(articles)],
+    ["magazin/index.html", magazinPage(articles)],
+    ["podcast/index.html", podcastPage()],
+    ["netzwerk/index.html", netzwerkPage()],
+    ["ueber/index.html", ueberPage()],
+    [
+      "impressum/index.html",
+      legalPage({
+        slug: "impressum",
+        title: "Impressum",
+        fields: [
+          ["Medieninhaber und Herausgeber", "— zu ergänzen —"],
+          ["Anschrift", "— zu ergänzen —"],
+          ["Kontakt", "— zu ergänzen —"],
+          ["Unternehmensgegenstand", "Medien- und Netzwerkplattform zu KI und Digital Signage"],
+          ["Blattlinie", "Unabhängige Berichterstattung über die visuelle und digitale Transformation der österreichischen Wirtschaft"],
+        ],
+      }),
+    ],
+    [
+      "datenschutz/index.html",
+      legalPage({
+        slug: "datenschutz",
+        title: "Datenschutz",
+        fields: [
+          ["Verantwortlicher", "— zu ergänzen —"],
+          ["Newsletter-Versand", "— Dienstleister und Rechtsgrundlage zu ergänzen, sobald der Vorsprung-Brief startet —"],
+          ["Hosting", "— zu ergänzen —"],
+          ["Ihre Rechte", "Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch, Beschwerde bei der Datenschutzbehörde"],
+        ],
+      }),
+    ],
+    ...articles.map((a) => [`artikel/${a.slug}/index.html`, articlePage(a, articles)]),
+  ];
+
+  for (const [file, html] of pages) {
+    const target = path.join(DIST, file);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, html);
+  }
+
+  console.log(`✓ ${pages.length} Seiten, ${articles.length} Beiträge → dist/ (${Date.now() - started} ms)`);
+  for (const a of articles) {
+    console.log(`  · ${a.status === "entwurf" ? "ENTWURF " : "         "}${a.slug}`);
+  }
+}
+
+build().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

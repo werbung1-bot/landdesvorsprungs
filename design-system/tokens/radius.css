@@ -1,0 +1,16 @@
+/* RADIUS — crisp print geometry: near-square by default, pills only for chips/badges */
+:root {
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+
+  --radius-card: var(--radius-md);
+  --radius-control: var(--radius-sm);
+  --radius-media: var(--radius-xs);
+  --radius-chip: var(--radius-pill);
+  --radius-dialog: var(--radius-lg);
+}

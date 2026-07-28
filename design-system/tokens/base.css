@@ -1,0 +1,48 @@
+/* BASE — element defaults so any page linking styles.css looks on-brand immediately. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-body);
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-size);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--text-strong);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+h1 { font-size: var(--type-h1-size); font-weight: var(--weight-black); letter-spacing: var(--tracking-tightest); line-height: var(--leading-tight); }
+h2 { font-size: var(--type-h2-size); font-weight: var(--weight-black); letter-spacing: var(--tracking-tightest); }
+h3 { font-size: var(--type-h3-size); }
+h4 { font-size: var(--type-h4-size); }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--text-link); text-decoration-thickness: 1px; text-underline-offset: 2px; transition: color var(--duration-fast) var(--ease-standard); }
+a:hover { color: var(--text-link-hover); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+strong { font-weight: var(--weight-semibold); }
+hr { border: 0; border-top: var(--rule-weight) solid var(--border-hairline); margin: var(--space-8) 0; }
+code, kbd, samp { font-family: var(--font-mono); font-size: 0.9em; }
+figure { margin: 0; }
+img, video { max-width: 100%; display: block; }
+button { font: inherit; }
+::selection { background: var(--rot-200); color: var(--ink-900); }
+
+/* Utility roles used across kits and cards */
+.lv-kicker { font-family: var(--font-mono); font-size: var(--size-12); font-weight: var(--weight-medium); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-accent); }
+.lv-lead { font-family: var(--font-serif); font-size: var(--type-lead-size); line-height: var(--leading-relaxed); color: var(--text-secondary); }
+.lv-prose { font-family: var(--font-serif); font-size: var(--type-body-size); line-height: var(--leading-relaxed); color: var(--text-body); }
+.lv-prose p + p { margin-top: var(--space-6); }
+.lv-wordmark { font-family: var(--font-display); font-weight: var(--weight-black); letter-spacing: var(--tracking-tightest); text-transform: uppercase; color: var(--text-strong); }
+.lv-rule { border-top: var(--rule-weight-strong) solid var(--border-strong); }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

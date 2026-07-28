@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.DS_Store
+
+# Interne Unterlagen — bewusst nicht im öffentlichen Repository
+KONZEPT.md
+exposee.html
+Land des Vorsprungs Design System.zip

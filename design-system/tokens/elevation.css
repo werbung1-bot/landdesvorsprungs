@@ -1,0 +1,17 @@
+/* ELEVATION — restrained. Hairline rules do most of the separating work;
+   shadows appear only on floating layers (dropdown, dialog, toast, hover-lift). */
+:root {
+  --shadow-none: none;
+  --shadow-hairline: 0 0 0 1px var(--border-hairline);
+  --shadow-1: 0 1px 2px rgba(12, 16, 19, 0.06);
+  --shadow-2: 0 2px 6px rgba(12, 16, 19, 0.08);
+  --shadow-3: 0 8px 20px -6px rgba(12, 16, 19, 0.16);
+  --shadow-4: 0 24px 56px -16px rgba(12, 16, 19, 0.28);
+  --shadow-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --shadow-focus: 0 0 0 3px rgba(11, 95, 255, 0.28);
+  --shadow-focus-danger: 0 0 0 3px rgba(228, 0, 43, 0.26);
+
+  --scrim: rgba(12, 16, 19, 0.62);
+  --protect-bottom: linear-gradient(to top, rgba(12, 16, 19, 0.86) 0%, rgba(12, 16, 19, 0.55) 42%, rgba(12, 16, 19, 0) 100%); /* @kind other */
+  --blur-panel: saturate(140%) blur(14px); /* @kind other */
+}

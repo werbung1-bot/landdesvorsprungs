@@ -1,0 +1,69 @@
+# Automatischer Redaktionslauf: erzeugt jeden Montag früh einen KI-Entwurf
+# aus content/themenplan.md, committet ihn und veröffentlicht die Website neu.
+# Manuell startbar — dann optional mit freiem Thema statt Themenplan.
+name: Redaktion — automatischer Entwurf
+
+on:
+  schedule:
+    - cron: "0 5 * * 1" # montags 05:00 UTC (06:00/07:00 Wien)
+  workflow_dispatch:
+    inputs:
+      thema:
+        description: "Freies Thema (leer = oberstes Thema aus dem Themenplan)"
+        required: false
+      ressort:
+        description: "Ressort (optional)"
+        required: false
+      format:
+        description: "Format (optional)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: redaktion
+  cancel-in-progress: false
+
+jobs:
+  entwurf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Entwurf generieren
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          THEMA: ${{ inputs.thema }}
+          RESSORT: ${{ inputs.ressort }}
+          FORMAT: ${{ inputs.format }}
+        run: |
+          if [ -n "$THEMA" ]; then
+            node tool/redaktion.mjs neu --thema "$THEMA" \
+              ${RESSORT:+--ressort "$RESSORT"} \
+              ${FORMAT:+--format "$FORMAT"}
+          else
+            node tool/redaktion.mjs auto
+          fi
+      - name: Entwurf committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/
+          if git diff --staged --quiet; then
+            echo "Keine Änderungen — kein Commit."
+          else
+            git commit -m "Redaktion: automatischer KI-Entwurf"
+            git push
+          fi
+
+  veroeffentlichen:
+    needs: entwurf
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

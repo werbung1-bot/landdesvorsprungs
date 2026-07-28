@@ -1,0 +1,59 @@
+<!-- @dsCard group="Components" viewport="700x330" name="Core" subtitle="Button, IconButton, Badge, Tag, Card" -->
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.470.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px 22px}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lbl{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:8px}.grp{margin-bottom:18px}</style>
+</head><body><div id="root"></div>
+<script type="text/babel">
+const { Button, IconButton, Badge, Tag, Card, Icon } = window.LandDesVorsprungsDesignSystem_44837b;
+function Demo(){
+  return (<div>
+    <div className="grp"><div className="lbl">Button — variants · sizes · disabled</div>
+      <div className="row">
+        <Button>Zum Report</Button>
+        <Button variant="secondary">Alle Themen</Button>
+        <Button variant="ghost">Später lesen</Button>
+        <Button variant="link">Mehr erfahren</Button>
+        <Button size="sm">Klein</Button>
+        <Button size="lg" iconRight={<Icon name="arrow-right" size={17} />}>Groß</Button>
+        <Button disabled>Deaktiviert</Button>
+      </div>
+    </div>
+    <div className="grp"><div className="lbl">IconButton — ghost · outline · solid · round</div>
+      <div className="row">
+        <IconButton icon="search" label="Suchen" />
+        <IconButton icon="bookmark" label="Merken" variant="outline" />
+        <IconButton icon="play" label="Abspielen" variant="solid" round />
+        <IconButton icon="share-2" label="Teilen" variant="outline" size="sm" />
+        <span style={{background:"var(--ink-900)",padding:6,borderRadius:4,display:"inline-flex"}}><IconButton icon="menu" label="Menü" variant="inverse" /></span>
+      </div>
+    </div>
+    <div className="grp"><div className="lbl">Badge · Tag</div>
+      <div className="row">
+        <Badge tone="accent">Neu</Badge>
+        <Badge tone="data">KI-Analyse</Badge>
+        <Badge tone="accentSoft">Whitepaper</Badge>
+        <Badge tone="success">Bestätigt</Badge>
+        <Badge tone="warning">Vorschau</Badge>
+        <Badge tone="inverse">Folge 12</Badge>
+        <span style={{width:14}} />
+        <Tag label="Retail & Handel" active />
+        <Tag label="Tourismus" />
+        <Tag label="Smart City" />
+      </div>
+    </div>
+    <div className="grp"><div className="lbl">Card — default · sunken · inverse</div>
+      <div className="row" style={{alignItems:"stretch"}}>
+        <Card padding="var(--space-5)" style={{width:200}}><b>Default</b><div style={{fontSize:12,color:"var(--text-muted)",marginTop:4}}>Hairline, 5px Radius</div></Card>
+        <Card tone="sunken" padding="var(--space-5)" style={{width:200}}><b>Sunken</b><div style={{fontSize:12,color:"var(--text-muted)",marginTop:4}}>Bergpapier-Fläche</div></Card>
+        <Card tone="inverse" padding="var(--space-5)" interactive style={{width:200}}><b>Inverse</b><div style={{fontSize:12,color:"var(--text-inverse-muted)",marginTop:4}}>Hover hebt an</div></Card>
+      </div>
+    </div>
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Demo />);
+setTimeout(()=>window.lucide&&window.lucide.createIcons({nameAttr:"data-lucide"}),60);
+</script></body></html>

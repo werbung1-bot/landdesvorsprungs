@@ -1,0 +1,17 @@
+{
+  "name": "landdesvorsprungs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Land des Vorsprungs — Website und Redaktionstool",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "neu": "node tool/redaktion.mjs neu",
+    "pruefen": "node tool/redaktion.mjs pruefen",
+    "liste": "node tool/redaktion.mjs liste"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0"
+  }
+}

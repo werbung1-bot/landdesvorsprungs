@@ -1,0 +1,29 @@
+/* SPACING & LAYOUT — 4px base, editorial 12-column grid */
+:root {
+  --space-0: 0px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 56px;
+  --space-11: 72px;
+  --space-12: 96px;
+  --space-13: 128px;
+
+  --gutter: var(--space-7);
+  --gutter-tight: var(--space-5);
+  --container-max: 1240px;
+  --container-narrow: 720px;   /* article measure */
+  --container-wide: 1480px;
+  --page-pad-x: var(--space-8);
+  --page-pad-x-mobile: var(--space-5);
+  --section-gap: var(--space-12);
+  --rule-weight: 1px;
+  --rule-weight-strong: 2px;
+  --header-height: 68px;
+}

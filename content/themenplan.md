@@ -1,0 +1,14 @@
+# Themenplan
+
+Die Redaktions-Automation (montags früh) nimmt das **oberste offene Thema** aus dieser Liste,
+erzeugt daraus einen gekennzeichneten KI-Entwurf und hakt die Zeile ab.
+
+Format je Zeile: `- [ ] Thema | Ressort | Format` — Ressort und Format sind optional.
+Neue Themen einfach unten anfügen; die Reihenfolge bestimmt die Priorität.
+
+- [ ] Wie Werkshallen-Displays Schichtinfo und Sicherheit verbinden | Smart City & Industrie | Analyse
+- [ ] Was Screens-as-a-Service wirklich bedeutet | Digital Signage | Hintergrund
+- [ ] Wetterdaten als Taktgeber für Angebote in der Gastronomie | Tourismus & Gastronomie | Analyse
+- [ ] Barrierefreiheit an interaktiven Touchpoints | Digital Signage | Leitfaden
+- [ ] Was Selbstbedienungszonen im Handel von Screens lernen | Retail & Handel | Analyse
+- [ ] Woran KI-Content am POS scheitert | KI-Strategie | Kommentar

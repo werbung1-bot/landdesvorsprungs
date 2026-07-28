@@ -1,0 +1,72 @@
+/* TYPOGRAPHY — Archivo (display/UI) · Source Serif 4 (long-form) · JetBrains Mono (data) */
+:root {
+  --font-display: "Archivo", "Helvetica Neue", Helvetica, sans-serif;
+  --font-ui: "Archivo", "Helvetica Neue", Helvetica, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* Size scale (px, editorial 1.22-ish ramp) */
+  --size-11: 11px;
+  --size-12: 12px;
+  --size-13: 13px;
+  --size-14: 14px;
+  --size-16: 16px;
+  --size-18: 18px;
+  --size-21: 21px;
+  --size-25: 25px;
+  --size-31: 31px;
+  --size-38: 38px;
+  --size-47: 47px;
+  --size-58: 58px;
+  --size-72: 72px;
+  --size-92: 92px;
+
+  --leading-tight: 1.02;
+  --leading-snug: 1.14;
+  --leading-normal: 1.35;
+  --leading-relaxed: 1.62;
+
+  --tracking-tightest: -0.035em;
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-caps: 0.1em;
+
+  /* ── Semantic type roles ── */
+  --type-hero-family: var(--font-display);
+  --type-hero-size: var(--size-72);
+  --type-hero-weight: var(--weight-black);
+  --type-hero-leading: var(--leading-tight);
+  --type-hero-tracking: var(--tracking-tightest);
+
+  --type-h1-size: var(--size-47);
+  --type-h2-size: var(--size-38);
+  --type-h3-size: var(--size-25);
+  --type-h4-size: var(--size-18);
+
+  --type-kicker-family: var(--font-mono);
+  --type-kicker-size: var(--size-12);
+  --type-kicker-weight: var(--weight-medium);
+  --type-kicker-tracking: var(--tracking-caps);
+
+  --type-lead-family: var(--font-serif);
+  --type-lead-size: var(--size-21);
+  --type-lead-leading: var(--leading-relaxed);
+
+  --type-body-family: var(--font-serif);
+  --type-body-size: var(--size-18);
+  --type-body-leading: var(--leading-relaxed);
+
+  --type-ui-family: var(--font-ui);
+  --type-ui-size: var(--size-14);
+  --type-ui-leading: var(--leading-normal);
+
+  --type-caption-size: var(--size-12);
+  --type-data-family: var(--font-mono);
+}
