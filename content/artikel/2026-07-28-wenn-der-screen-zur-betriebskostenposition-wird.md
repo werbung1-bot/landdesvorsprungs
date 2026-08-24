@@ -3,7 +3,7 @@ titel: Wenn der Screen zur Betriebskostenposition wird
 standfirst: Wer die Hardware nicht mehr besitzt, gibt mehr ab als nur die Anschaffung — die Frage ist, was.
 ressort: Digital Signage
 format: Hintergrund
-autor: Redaktion (KI-Entwurf)
+autor: Milena Horvat
 datum: 2026-07-28
 status: entwurf
 tags: Screens-as-a-Service, Betriebsmodell, Digital Signage, Beschaffung

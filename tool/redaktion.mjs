@@ -29,6 +29,29 @@ const STANDARD_MODELL = "claude-opus-4-8";
 const RESSORTS = ["Retail & Handel", "Tourismus & Gastronomie", "Smart City & Industrie", "KI-Strategie", "Digital Signage"];
 const FORMATE = ["Analyse", "Leitfaden", "Hintergrund", "Kommentar"];
 
+/* ── Redaktionsteam (KI-Autor:innen mit eigenen Stilprofilen) ── */
+async function ladeRedaktion() {
+  return JSON.parse(await readFile(path.join(ROOT, "content", "redaktion.json"), "utf8"));
+}
+
+// Täglicher Wechsel: jeder Tag gehört einer anderen Stimme des Teams.
+function redakteurDesTages(team) {
+  return team[Math.floor(Date.now() / 86_400_000) % team.length];
+}
+
+async function waehleRedakteur(name) {
+  const team = await ladeRedaktion();
+  if (name) {
+    const treffer = team.find((p) => p.name.toLowerCase().includes(String(name).toLowerCase()));
+    if (!treffer) {
+      console.error(`Unbekannte:r Redakteur:in „${name}". Im Team: ${team.map((p) => p.name).join(", ")}`);
+      process.exit(1);
+    }
+    return treffer;
+  }
+  return redakteurDesTages(team);
+}
+
 /* ── Argumente ── */
 function parseArgs(argv) {
   const args = { _: [] };
@@ -167,10 +190,11 @@ async function befehlNeu(args) {
     format: typeof args.format === "string" ? args.format : "",
     notizen: typeof args.notizen === "string" ? args.notizen : "",
     modell: typeof args.modell === "string" ? args.modell : STANDARD_MODELL,
+    redakteur: await waehleRedakteur(typeof args.redakteur === "string" ? args.redakteur : ""),
   });
 }
 
-async function erzeugeEntwurf({ thema, ressort = "", format = "", notizen = "", modell = STANDARD_MODELL }) {
+async function erzeugeEntwurf({ thema, ressort = "", format = "", notizen = "", modell = STANDARD_MODELL, redakteur = null }) {
   const regeln = await contentFundamentals();
   const system = `Du schreibst redaktionelle Beiträge für „Land des Vorsprungs", die unabhängige österreichische Medien- und Netzwerkplattform an der Schnittstelle von Künstlicher Intelligenz und Digital Signage. Zielpublikum: Entscheider:innen in Handel, Tourismus, Industrie und Verwaltung sowie Lösungsanbieter.
 
@@ -184,7 +208,13 @@ WAHRHAFTIGKEIT (verbindlich — der Beitrag erscheint zunächst als gekennzeichn
 - Konkrete Zahlen möglichst vermeiden. Wo eine Zahl den Punkt trägt, markiere sie als [Platzhalterwert: was die Redaktion recherchieren muss].
 - Schreibe aus fachlicher Kenntnis der Domäne (Digital Signage, KI am POS, Besucherlenkung, Content-Automatisierung), nicht aus behaupteter Aktualität: keine „jüngsten Studien", keine „letzte Woche"-Bezüge.
 
-LÄNGE UND FORM: 500 bis 900 Wörter. Einstieg ohne Vorrede — der erste Absatz steht mitten im Thema. Der Schluss ist ein Gedanke, kein Fazit-Etikett.`;
+LÄNGE UND FORM: 500 bis 900 Wörter. Einstieg ohne Vorrede — der erste Absatz steht mitten im Thema. Der Schluss ist ein Gedanke, kein Fazit-Etikett.${
+    redakteur
+      ? `
+
+STIMME: Du schreibst als „${redakteur.name}" (${redakteur.rolle}) — eine von mehreren klar als KI gekennzeichneten Autor:innen-Stimmen der Redaktion. Stilprofil: ${redakteur.stil} Das Stilprofil prägt Ton, Einstieg und Aufbau erkennbar; die REDAKTIONSREGELN oben bleiben trotzdem in jedem Punkt verbindlich.`
+      : ""
+  }`;
 
   const nutzer = [
     `Thema des Beitrags: ${thema}`,
@@ -249,7 +279,7 @@ LÄNGE UND FORM: 500 bis 900 Wörter. Einstieg ohne Vorrede — der erste Absatz
     `standfirst: ${artikel.standfirst}`,
     `ressort: ${artikel.ressort}`,
     `format: ${artikel.format}`,
-    "autor: Redaktion (KI-Entwurf)",
+    `autor: ${redakteur ? redakteur.name : "Redaktion (KI-Entwurf)"}`,
     `datum: ${heute}`,
     "status: entwurf",
     `tags: ${artikel.tags.join(", ")}`,
@@ -265,6 +295,7 @@ LÄNGE UND FORM: 500 bis 900 Wörter. Einstieg ohne Vorrede — der erste Absatz
   console.log(`  Titel:      ${artikel.titel}`);
   console.log(`  Standfirst: ${artikel.standfirst}`);
   console.log(`  Ressort:    ${artikel.ressort} · ${artikel.format}`);
+  if (redakteur) console.log(`  Stimme:     ${redakteur.name} (${redakteur.rolle})`);
   console.log(`  Tokens:     ${usage.input_tokens} rein / ${usage.output_tokens} raus`);
 
   const { fehler, warnungen } = pruefeBeitrag({ meta: artikel.titel ? { titel: artikel.titel, standfirst: artikel.standfirst } : {}, body: artikel.body_markdown });
@@ -282,28 +313,76 @@ LÄNGE UND FORM: 500 bis 900 Wörter. Einstieg ohne Vorrede — der erste Absatz
 /* ── Automatischer Lauf aus dem Themenplan ── */
 const THEMENPLAN = path.join(ROOT, "content", "themenplan.md");
 
+// Fallback, wenn der Themenplan leer ist: die Automation schlägt selbst ein Thema vor,
+// das sich mit den bisherigen Beiträgen nicht überschneidet.
+async function themaVorschlagen(modell) {
+  const dateien = (await readdir(ARTIKEL_DIR)).filter((f) => f.endsWith(".md"));
+  const titel = [];
+  for (const f of dateien) {
+    const { meta } = parseArticleFile(await readFile(path.join(ARTIKEL_DIR, f), "utf8"));
+    if (meta.titel) titel.push(`${meta.titel} (${meta.ressort ?? "?"})`);
+  }
+
+  const client = new Anthropic();
+  const antwort = await client.messages.create({
+    model: modell,
+    max_tokens: 2000,
+    thinking: { type: "adaptive" },
+    system: `Du planst Themen für „Land des Vorsprungs", das österreichische Fachmedium für Künstliche Intelligenz und Digital Signage. Schlage genau ein neues Beitragsthema vor: konkret, praxisnah, für Entscheider:innen relevant, ohne Überschneidung mit den bisherigen Beiträgen. Kein Aktualitätsbezug (keine Ereignisse, keine Studien), sondern ein zeitlos recherchierbares Sachthema.`,
+    messages: [{ role: "user", content: `Bisherige Beiträge:\n${titel.map((t) => `- ${t}`).join("\n")}` }],
+    output_config: {
+      format: {
+        type: "json_schema",
+        schema: {
+          type: "object",
+          properties: {
+            thema: { type: "string", description: "Arbeitstitel des Themas, 4 bis 10 Wörter" },
+            ressort: { type: "string", enum: RESSORTS },
+            format: { type: "string", enum: FORMATE },
+          },
+          required: ["thema", "ressort", "format"],
+          additionalProperties: false,
+        },
+      },
+    },
+  });
+  if (antwort.stop_reason !== "end_turn") throw new Error(`Themenvorschlag fehlgeschlagen (stop_reason: ${antwort.stop_reason})`);
+  return JSON.parse(antwort.content.find((b) => b.type === "text")?.text ?? "{}");
+}
+
 async function befehlAuto(args) {
+  const modell = typeof args.modell === "string" ? args.modell : STANDARD_MODELL;
+  const redakteur = await waehleRedakteur(typeof args.redakteur === "string" ? args.redakteur : "");
   const plan = await readFile(THEMENPLAN, "utf8");
   const zeilen = plan.split("\n");
   const index = zeilen.findIndex((z) => /^- \[ \] .+/.test(z));
 
-  if (index === -1) {
-    console.log("Themenplan: keine offenen Themen — nichts zu tun. (content/themenplan.md ergänzen)");
-    return;
-  }
+  let thema, ressort, format;
+  let ausPlan = index !== -1;
 
-  const [thema, ressort, format] = zeilen[index]
-    .replace(/^- \[ \] /, "")
-    .split("|")
-    .map((t) => t.trim());
+  if (ausPlan) {
+    [thema, ressort, format] = zeilen[index].replace(/^- \[ \] /, "").split("|").map((t) => t.trim());
+  } else if (args.dry) {
+    console.log("Themenplan leer — im Echtlauf würde die Automation ein Thema vorschlagen.");
+    return;
+  } else {
+    console.log("Themenplan leer — Automation schlägt ein Thema vor …");
+    ({ thema, ressort, format } = await themaVorschlagen(modell));
+    console.log(`Vorschlag: ${thema} | ${ressort} | ${format}`);
+  }
 
   if (args.dry) {
-    console.log(`Nächstes Thema: ${thema}${ressort ? ` | ${ressort}` : ""}${format ? ` | ${format}` : ""}`);
+    console.log(`Nächstes Thema: ${thema}${ressort ? ` | ${ressort}` : ""}${format ? ` | ${format}` : ""} — Stimme: ${redakteur.name}`);
     return;
   }
 
-  const slug = await erzeugeEntwurf({ thema, ressort: ressort ?? "", format: format ?? "" });
-  zeilen[index] = `- [x] ${thema}${ressort ? ` | ${ressort}` : ""}${format ? ` | ${format}` : ""} → ${slug}`;
+  const slug = await erzeugeEntwurf({ thema, ressort: ressort ?? "", format: format ?? "", modell, redakteur });
+  const eintrag = `- [x] ${thema}${ressort ? ` | ${ressort}` : ""}${format ? ` | ${format}` : ""} → ${slug}`;
+  if (ausPlan) {
+    zeilen[index] = eintrag;
+  } else {
+    zeilen.push(`${eintrag} (automatisch vorgeschlagen)`);
+  }
   await writeFile(THEMENPLAN, zeilen.join("\n"));
   console.log("Themenplan aktualisiert.");
 }
@@ -339,8 +418,8 @@ switch (befehl) {
   default:
     console.log(`Redaktionstool — Land des Vorsprungs
 
-  npm run neu -- --thema "…" [--ressort "…"] [--format "…"] [--notizen "…"]
-  node tool/redaktion.mjs auto [--dry]   (nimmt das oberste offene Thema aus content/themenplan.md)
+  npm run neu -- --thema "…" [--ressort "…"] [--format "…"] [--notizen "…"] [--redakteur "Name"]
+  node tool/redaktion.mjs auto [--dry]   (oberstes offenes Thema aus dem Themenplan; leer → eigener Vorschlag)
   npm run pruefen [-- datei.md]
   npm run liste
 

@@ -1,0 +1,27 @@
+{
+  "Retail & Handel": [
+    { "datei": "retail-01.jpg", "alt": "Regalgang in einem Lebensmittelgeschäft", "credit": "Unsplash/@franki" },
+    { "datei": "retail-02.jpg", "alt": "Einkaufswagen in einem Supermarktgang", "credit": "Unsplash/@eduschadesoares" }
+  ],
+  "Digital Signage": [
+    { "datei": "signage-01.jpg", "alt": "Beleuchtete digitale Werbetafeln an einer Gebäudefassade", "credit": "Unsplash/@john_cameron" },
+    { "datei": "signage-02.jpg", "alt": "Digitale Werbetafel im Stadtraum", "credit": "Unsplash/@angelicahasbon" },
+    { "datei": "signage-03.jpg", "alt": "Digitale Werbefläche an einer Bushaltestelle", "credit": "Unsplash/@ishalyminov" }
+  ],
+  "Tourismus & Gastronomie": [
+    { "datei": "tourismus-01.jpg", "alt": "Seilbahn vor Bergpanorama", "credit": "Unsplash/@quaritsch" },
+    { "datei": "tourismus-02.jpg", "alt": "Speisekarte auf einem Tisch neben einer Tasse Kaffee", "credit": "Unsplash/@anniespratt" }
+  ],
+  "Smart City & Industrie": [
+    { "datei": "industrie-01.jpg", "alt": "Industriemaschine in einer Produktionshalle", "credit": "Unsplash/@tama66" },
+    { "datei": "industrie-02.jpg", "alt": "Industriegebäude mit Schornstein", "credit": "Unsplash/@declansun" }
+  ],
+  "KI-Strategie": [
+    { "datei": "ki-01.jpg", "alt": "Sauber verlegte Netzwerkkabel in einem Rechenzentrum", "credit": "Unsplash/@albertstoynov" },
+    { "datei": "ki-02.jpg", "alt": "Serverrack mit Netzwerktechnik", "credit": "Unsplash/@valentinlacoste" }
+  ],
+  "In eigener Sache": [
+    { "datei": "eigene-01.jpg", "alt": "Schmale Stadtstraße zwischen hohen Gebäuden", "credit": "Unsplash/@somactoth" },
+    { "datei": "eigene-02.jpg", "alt": "Belebte Stadtstraße mit Verkehr", "credit": "Unsplash/@joshimilestoner" }
+  ]
+}

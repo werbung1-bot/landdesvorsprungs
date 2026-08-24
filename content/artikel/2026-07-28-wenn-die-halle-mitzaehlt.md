@@ -3,7 +3,7 @@ titel: Wenn die Halle mitzählt
 standfirst: Ein Display, das gleichzeitig Schichtplan und Warnsystem ist — wem gehört die Aufmerksamkeit, wenn beides um dieselbe Fläche konkurriert?
 ressort: Smart City & Industrie
 format: Analyse
-autor: Redaktion (KI-Entwurf)
+autor: Vera Steinbach
 datum: 2026-07-28
 status: entwurf
 tags: Industrie, Sicherheit, Schichtplanung, Signage

@@ -3,7 +3,7 @@ titel: Besucherlenkung beginnt vor der Anreise
 standfirst: Dynamische Displays können Gäste über den Tag verteilen — aber nur, wenn die Region vorher entschieden hat, wohin mit ihnen.
 ressort: Tourismus & Gastronomie
 format: Analyse
-autor: Redaktion (KI-Entwurf)
+autor: Jakob Brandner
 datum: 2026-07-25
 status: entwurf
 tags: Besucherlenkung, Alpine Regionen, Echtzeitdaten

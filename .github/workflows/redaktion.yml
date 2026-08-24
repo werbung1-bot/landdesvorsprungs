@@ -1,11 +1,11 @@
-# Automatischer Redaktionslauf: erzeugt jeden Montag früh einen KI-Entwurf
+# Automatischer Redaktionslauf: erzeugt täglich früh einen KI-Entwurf
 # aus content/themenplan.md, committet ihn und veröffentlicht die Website neu.
 # Manuell startbar — dann optional mit freiem Thema statt Themenplan.
 name: Redaktion — automatischer Entwurf
 
 on:
   schedule:
-    - cron: "0 5 * * 1" # montags 05:00 UTC (06:00/07:00 Wien)
+    - cron: "0 5 * * *" # täglich 05:00 UTC (06:00/07:00 Wien)
   workflow_dispatch:
     inputs:
       thema:

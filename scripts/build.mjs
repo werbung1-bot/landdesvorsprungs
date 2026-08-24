@@ -34,6 +34,7 @@ async function loadArticles() {
       status: (meta.status ?? "entwurf").toLowerCase(),
       tags: (meta.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean),
       generator: meta.generator ?? "",
+      bild: meta.bild ?? "",
       lesezeit: readingTime(body),
       html: markdownToHtml(body),
     });
@@ -47,6 +48,36 @@ async function loadArticles() {
   );
 }
 
+/* ── Bildzuweisung: kuratierter Fotopool, deterministisch je Ressort ── */
+function fotosZuweisen(articles, manifest) {
+  const alleEintraege = Object.values(manifest).flat();
+  const zaehler = {};
+  // Älteste zuerst, damit neue Beiträge bestehende Zuordnungen nicht verschieben.
+  for (const a of [...articles].reverse()) {
+    if (a.bild) {
+      a.foto = alleEintraege.find((e) => e.datei === a.bild) ?? { datei: a.bild, alt: "", credit: "" };
+      continue;
+    }
+    const pool = manifest[a.ressort] ?? [];
+    if (!pool.length) continue; // Fallback: generatives Signage-Raster
+    const i = (zaehler[a.ressort] = (zaehler[a.ressort] ?? -1) + 1);
+    a.foto = pool[i % pool.length];
+  }
+}
+
+const bildPfad = (a, rel) => (a.foto ? `${rel}assets/fotos/${a.foto.datei}` : `${rel}assets/bilder/${a.slug}.svg`);
+
+function autorenKasten(a, team) {
+  const p = team.find((t) => t.name === a.autor);
+  if (!p) return "";
+  return `
+      <div style="border-top: var(--rule-weight-strong) solid var(--border-strong); padding-top: var(--space-5); margin-top: var(--space-9)">
+        <span class="lv-kicker" style="color: var(--text-muted)">Über ${esc(p.anrede)}</span>
+        <p style="margin-top: var(--space-4); font-family: var(--font-ui); font-size: var(--size-14); color: var(--text-body)"><strong>${esc(p.name)}</strong> · ${esc(p.rolle)}</p>
+        <p style="margin-top: var(--space-3); font-family: var(--font-serif); font-size: var(--size-14); line-height: var(--leading-relaxed); color: var(--text-secondary)">${esc(p.bio)} Die Beiträge dieser Stimme entstehen KI-gestützt nach den Redaktionsregeln des Hauses und werden vor einer Veröffentlichung redaktionell geprüft.</p>
+      </div>`;
+}
+
 /* ── Seiten ── */
 
 function homePage(articles) {
@@ -57,14 +88,15 @@ function homePage(articles) {
 
   const body = `
 <section class="wrap motto">
-  <h1>Land der Berge. Land der Screens.<br><span class="marke">Land des Vorsprungs.</span></h1>
+  <h1>Land der Berge. Land der Screens. <br><span class="marke">Land des Vorsprungs.</span></h1>
   <p class="lv-lead">Wo aus Bildschirmen intelligente Touchpoints werden: Analysen, Praxis und Netzwerk für die visuelle und digitale Zukunft der österreichischen Wirtschaft.</p>
 </section>
 
 <section class="wrap section">
   <div class="issue-row">
-    <span class="lv-kicker">Startausgabe · Juli 2026</span>
+    <span class="lv-kicker">Ausgabe vom ${esc(articles[0].datumText)}</span>
     <div class="line"></div>
+    <span class="lv-kicker" style="color: var(--text-muted)">Es schreibt: ${esc(articles[0].autor)}</span>
     <span class="badge badge--accent-soft">Vorschau</span>
   </div>
   <div class="lead-grid">
@@ -173,7 +205,7 @@ function magazinPage(articles) {
   });
 }
 
-function articlePage(a, articles) {
+function articlePage(a, articles, team) {
   const rel = "../../";
   const others = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
   const badge = a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
@@ -211,14 +243,15 @@ function articlePage(a, articles) {
   ${entwurfNote}
 
   <div style="margin-top: var(--space-8)">
-    ${mediaFrame({ ratio: "16 / 7", src: `${rel}assets/bilder/${a.slug}.svg` })}
-    <p class="media-caption">Illustration · Generatives Signage-Raster im Markenfarbraum</p>
+    ${mediaFrame({ ratio: "16 / 7", src: bildPfad(a, rel), alt: a.foto?.alt ?? "" })}
+    <p class="media-caption">${a.foto ? `Symbolbild · Foto: ${esc(a.foto.credit)}` : "Illustration · Generatives Signage-Raster im Markenfarbraum"}</p>
   </div>
 
   <div class="article-layout">
     <div class="article-body">
       ${a.html}
       ${a.tags.length ? `<div class="article-tags">${a.tags.map((t) => `<span class="tag" style="cursor: default">${esc(t)}</span>`).join("")}</div>` : ""}
+      ${autorenKasten(a, team)}
     </div>
     <aside class="article-aside">
       <div class="aside-head"><span class="lv-kicker" style="color: var(--text-muted)">Weiterlesen</span></div>
@@ -342,7 +375,7 @@ function netzwerkPage() {
   });
 }
 
-function ueberPage() {
+function ueberPage(team) {
   const rel = "../";
   const body = `
 <section class="wrap section">
@@ -368,6 +401,27 @@ function ueberPage() {
         ["Belegt statt behauptet", "Jede Zahl braucht eine Quelle; Unbelegtes wird als Platzhalter markiert"],
       ])}
     </aside>
+  </div>
+</section>
+
+<section class="wrap section">
+  ${sectionHeading({
+    kicker: "Die Redaktion",
+    title: "Vier Stimmen, ein Regelwerk",
+    description: "Die Beiträge dieses Mediums entstehen KI-gestützt: Vier klar gekennzeichnete KI-Autor:innen schreiben im täglichen Wechsel — jede Stimme mit eigenem Stil, alle nach denselben verbindlichen Redaktionsregeln. Geprüft und verantwortet werden Veröffentlichungen von der menschlichen Redaktion.",
+  })}
+  <div class="grid-3" style="grid-template-columns: repeat(2, 1fr); margin-top: var(--space-9)">
+    ${team
+      .map(
+        (p) => `
+    <div style="border-top: 1px solid var(--border-hairline); padding-top: var(--space-5)">
+      <span class="lv-kicker">${esc(p.rolle)}</span>
+      <h3 style="font-size: var(--size-21); margin-top: var(--space-3)">${esc(p.name)}</h3>
+      <p style="margin-top: var(--space-3); font-family: var(--font-serif); font-size: var(--size-15, 15px); line-height: var(--leading-relaxed); color: var(--text-secondary)">${esc(p.bio)}</p>
+      <p style="margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--size-11); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-muted)">${p.ressorts.map(esc).join(" · ")}</p>
+    </div>`
+      )
+      .join("\n    ")}
   </div>
 </section>`;
 
@@ -404,6 +458,9 @@ function legalPage({ slug, title, fields }) {
 async function build() {
   const started = Date.now();
   const articles = await loadArticles();
+  const manifest = JSON.parse(await readFile(path.join(ROOT, "site", "fotos", "manifest.json"), "utf8"));
+  const team = JSON.parse(await readFile(path.join(ROOT, "content", "redaktion.json"), "utf8"));
+  fotosZuweisen(articles, manifest);
 
   await rm(DIST, { recursive: true, force: true });
   await mkdir(path.join(DIST, "assets", "ds"), { recursive: true });
@@ -413,7 +470,10 @@ async function build() {
   await cp(path.join(ROOT, "design-system", "tokens"), path.join(DIST, "assets", "ds", "tokens"), { recursive: true });
   await cp(path.join(ROOT, "site", "site.css"), path.join(DIST, "assets", "site.css"));
 
-  // Generative Bildwelt: ein Signage-Raster je Beitrag plus Podcast-Artwork
+  // Kuratierter Fotopool (Symbolbilder, Unsplash-Lizenz)
+  await cp(path.join(ROOT, "site", "fotos"), path.join(DIST, "assets", "fotos"), { recursive: true });
+
+  // Generative Bildwelt: Signage-Raster als Fallback plus Podcast-Artwork
   await mkdir(path.join(DIST, "assets", "bilder"), { recursive: true });
   for (const a of articles) {
     await writeFile(path.join(DIST, "assets", "bilder", `${a.slug}.svg`), artikelBild(a.slug, a.ressort));
@@ -425,7 +485,7 @@ async function build() {
     ["magazin/index.html", magazinPage(articles)],
     ["podcast/index.html", podcastPage()],
     ["netzwerk/index.html", netzwerkPage()],
-    ["ueber/index.html", ueberPage()],
+    ["ueber/index.html", ueberPage(team)],
     [
       "impressum/index.html",
       legalPage({
@@ -453,7 +513,7 @@ async function build() {
         ],
       }),
     ],
-    ...articles.map((a) => [`artikel/${a.slug}/index.html`, articlePage(a, articles)]),
+    ...articles.map((a) => [`artikel/${a.slug}/index.html`, articlePage(a, articles, team)]),
   ];
 
   for (const [file, html] of pages) {

@@ -3,7 +3,7 @@ titel: Wer entscheidet, was der Screen zeigt
 standfirst: Bevor ein Betrieb in Flächen investiert, braucht er eine Antwort auf eine Frage, die mit Technik wenig zu tun hat.
 ressort: KI-Strategie
 format: Leitfaden
-autor: Redaktion (KI-Entwurf)
+autor: Vera Steinbach
 datum: 2026-07-25
 status: entwurf
 tags: Governance, Signage-Projekte, Verantwortung

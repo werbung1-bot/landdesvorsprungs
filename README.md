@@ -38,7 +38,9 @@ Leitplanken des Generators: keine erfundenen Firmen, Personen oder Zitate; Beisp
 | [scripts/](scripts/build.mjs) | Statischer Site-Generator, Vorschau-Server, Markdown-Parser |
 | [site/site.css](site/site.css) | Website-Komponenten auf Basis der Design-System-Tokens |
 | [design-system/](design-system/readme.md) | Design-System: Tokens, 25 Komponenten, Guidelines, UI-Kits — **Markenregeln verbindlich** |
-| [.github/workflows/](.github/workflows/) | Automatisierung: Deploy bei Push, wöchentlicher Redaktionslauf (montags) |
+| [content/redaktion.json](content/redaktion.json) | Das Redaktionsteam: vier KI-Autor:innen mit Stilprofilen, täglicher Wechsel |
+| [site/fotos/](site/fotos/) | Kuratierter Fotopool mit Manifest (Symbolbilder, Unsplash-Lizenz) |
+| [.github/workflows/](.github/workflows/) | Automatisierung: Deploy bei Push, täglicher Redaktionslauf |
 | `dist/` | Generierte Website (nicht eingecheckt; `npm run build`) |
 | `KONZEPT.md`, `exposee.html` | Interne Unterlagen — nur lokal, bewusst nicht im Repository |
 
@@ -58,9 +60,13 @@ tags: Schlagwort, Schlagwort
 Beitragstext in Markdown (##-Zwischenüberschriften, Listen, > Zitate).
 ```
 
+## Redaktionsteam
+
+Vier klar gekennzeichnete **KI-Autor:innen** schreiben im täglichen Wechsel, jede Stimme mit eigenem Stilprofil ([content/redaktion.json](content/redaktion.json)): Vera Steinbach (Analyse & Strategie), Jakob Brandner (Reportage & Praxis), Milena Horvat (Kommentar & Debatte), Tobias Lengauer (Leitfäden & Service). Die Automation wählt die Stimme des Tages automatisch; manuell: `npm run neu -- --thema "…" --redakteur "Milena"`. Jeder Artikel trägt einen Autorenkasten mit KI-Transparenzhinweis.
+
 ## Bildwelt
 
-Die Marke verlangt dokumentarisches Fotomaterial echter österreichischer Orte — und sagt ausdrücklich: kein Bildmaterial ist besser als das falsche. Bis echte Fotografie existiert, erzeugt der Build deshalb **generative Signage-Raster** ([scripts/bilder.mjs](scripts/bilder.mjs)): abstrakte, deterministische Illustrationen aus dem Token-Farbraum, Akzentfarbe je Ressort, klar als Illustration gekennzeichnet. Keine KI-Fotos, die reale Orte vortäuschen.
+Beiträge erhalten **Symbolbilder aus einem kuratierten Fotopool** ([site/fotos/](site/fotos/), Unsplash-Lizenz, Credit in der Bildunterschrift) — dokumentarische Motive, deterministisch je Ressort zugewiesen; per Frontmatter-Feld `bild: dateiname.jpg` lässt sich ein bestimmtes Poolbild setzen. Neue Fotos einfach in `site/fotos/` legen und in der `manifest.json` eintragen. Ressorts ohne Poolbild fallen auf die **generativen Signage-Raster** ([scripts/bilder.mjs](scripts/bilder.mjs)) zurück. Bewusst keine KI-generierten Fotos, die reale Orte vortäuschen — die Markenregel bleibt: kein Bildmaterial ist besser als das falsche.
 
 ## Design-System ansehen
 

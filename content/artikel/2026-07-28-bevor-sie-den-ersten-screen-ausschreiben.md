@@ -3,7 +3,7 @@ titel: Bevor Sie den ersten Screen ausschreiben
 standfirst: Eine Ausschreibung entscheidet nicht über Hardware, sondern über die nächsten fünf Jahre Betrieb — und die stehen selten im Lastenheft.
 ressort: Retail & Handel
 format: Leitfaden
-autor: Redaktion (KI-Entwurf)
+autor: Tobias Lengauer
 datum: 2026-07-28
 status: entwurf
 tags: Ausschreibung, Signage-Betrieb, Beschaffung, Retail

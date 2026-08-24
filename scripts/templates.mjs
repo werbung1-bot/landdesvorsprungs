@@ -95,9 +95,9 @@ ${extraScript}
 
 /* ── Bausteine ── */
 
-export const mediaFrame = ({ ratio = "3 / 2", label = "Bildfläche", dark = false, src = "" }) =>
+export const mediaFrame = ({ ratio = "3 / 2", label = "Bildfläche", dark = false, src = "", alt = "" }) =>
   `<div class="media-frame${dark ? " media-frame--dark" : ""}" style="aspect-ratio: ${ratio}">${
-    src ? `<img src="${src}" alt="" loading="lazy">` : `<span>${esc(label)}</span>`
+    src ? `<img src="${src}" alt="${esc(alt)}" loading="lazy">` : `<span>${esc(label)}</span>`
   }</div>`;
 
 export const sectionHeading = ({ kicker, title, description = "", action = "", dark = false, tag = "h2" }) => `
@@ -124,7 +124,7 @@ export function articleCard(a, rel, { layout = "stack", standfirst = true } = {}
   const badge = a.status === "entwurf" ? `<span class="badge badge--warning">KI-Entwurf</span>` : a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
   return `
 <a class="article-card${cls}" href="${rel}artikel/${a.slug}/index.html" data-ressort="${esc(a.ressort)}">
-  ${mediaFrame({ ratio, src: `${rel}assets/bilder/${a.slug}.svg` })}
+  ${mediaFrame({ ratio, src: a.foto ? `${rel}assets/fotos/${a.foto.datei}` : `${rel}assets/bilder/${a.slug}.svg`, alt: a.foto?.alt ?? "" })}
   <div class="ac-body">
     <div class="ac-top">
       <span class="lv-kicker">${esc(a.ressort)}</span>
