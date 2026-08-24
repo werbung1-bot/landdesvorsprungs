@@ -5,7 +5,7 @@ ressort: Digital Signage
 format: Hintergrund
 autor: Milena Horvat
 datum: 2026-07-28
-status: entwurf
+status: veröffentlicht
 tags: Screens-as-a-Service, Betriebsmodell, Digital Signage, Beschaffung
 generator: claude-opus-4-8
 ---

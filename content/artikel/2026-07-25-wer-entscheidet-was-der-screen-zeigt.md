@@ -5,7 +5,7 @@ ressort: KI-Strategie
 format: Leitfaden
 autor: Vera Steinbach
 datum: 2026-07-25
-status: entwurf
+status: veröffentlicht
 tags: Governance, Signage-Projekte, Verantwortung
 generator: claude-fable-5, Claude Code
 ---

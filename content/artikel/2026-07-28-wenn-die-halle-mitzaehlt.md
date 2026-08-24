@@ -5,7 +5,7 @@ ressort: Smart City & Industrie
 format: Analyse
 autor: Vera Steinbach
 datum: 2026-07-28
-status: entwurf
+status: veröffentlicht
 tags: Industrie, Sicherheit, Schichtplanung, Signage
 generator: claude-opus-4-8
 ---

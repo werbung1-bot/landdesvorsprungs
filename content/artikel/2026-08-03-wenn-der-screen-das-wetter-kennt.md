@@ -5,7 +5,7 @@ ressort: Tourismus & Gastronomie
 format: Analyse
 autor: Jakob Brandner
 datum: 2026-08-03
-status: entwurf
+status: verworfen
 tags: 
 generator: claude-opus-4-8
 ---

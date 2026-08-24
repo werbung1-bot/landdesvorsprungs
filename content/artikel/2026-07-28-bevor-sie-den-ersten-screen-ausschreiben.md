@@ -5,7 +5,7 @@ ressort: Retail & Handel
 format: Leitfaden
 autor: Tobias Lengauer
 datum: 2026-07-28
-status: entwurf
+status: veröffentlicht
 tags: Ausschreibung, Signage-Betrieb, Beschaffung, Retail
 generator: claude-opus-4-8
 ---

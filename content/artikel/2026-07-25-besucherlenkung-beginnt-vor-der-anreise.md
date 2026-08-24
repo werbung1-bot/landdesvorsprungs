@@ -5,7 +5,7 @@ ressort: Tourismus & Gastronomie
 format: Analyse
 autor: Jakob Brandner
 datum: 2026-07-25
-status: entwurf
+status: veröffentlicht
 tags: Besucherlenkung, Alpine Regionen, Echtzeitdaten
 generator: claude-fable-5, Claude Code
 ---

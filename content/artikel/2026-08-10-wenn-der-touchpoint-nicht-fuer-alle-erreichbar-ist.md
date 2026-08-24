@@ -5,7 +5,7 @@ ressort: Digital Signage
 format: Leitfaden
 autor: Tobias Lengauer
 datum: 2026-08-10
-status: entwurf
+status: veröffentlicht
 tags: Barrierefreiheit, Interaktion, Kioske, EAA
 generator: claude-opus-4-8
 ---
