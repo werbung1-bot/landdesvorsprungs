@@ -1,7 +1,7 @@
 // Seiten-Templates — Struktur und Maße folgen design-system/ui_kits/plattform/*.jsx.
 import { esc } from "./markdown.mjs";
 
-export const RESSORTS = ["Retail & Handel", "Tourismus & Gastronomie", "Smart City & Industrie", "KI-Strategie", "Digital Signage", "In eigener Sache"];
+export const RESSORTS = ["Kolumne", "Retail & Handel", "Tourismus & Gastronomie", "Smart City & Industrie", "KI-Strategie", "Digital Signage", "In eigener Sache"];
 
 const CLAIM = "Das Medium & Netzwerk für die visuelle und digitale Zukunft der österreichischen Wirtschaft.";
 

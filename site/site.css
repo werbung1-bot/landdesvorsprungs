@@ -319,3 +319,92 @@
   .header-cta { display: none; }
   .motto br { display: none; }
 }
+
+/* ── Kolumne ──────────────────────────────────────────────────────────
+   Eigene Form: kein Symbolbild, engerer Satzspiegel, Handschrift-Charakter
+   durch die Signaturzeile. Ink-Band auf der Startseite als zweite Markenfläche. */
+
+.kolumne { padding-top: var(--space-9); padding-bottom: var(--space-11); }
+.kolumne-kopf { max-width: var(--container-narrow); margin: var(--space-8) 0 var(--space-9); }
+.kolumne-reihe {
+  display: inline-block;
+  font-family: var(--font-mono); font-size: var(--size-12); font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  color: var(--text-on-accent); background: var(--rot-500);
+  padding: 4px 9px; border-radius: var(--radius-xs); margin-bottom: var(--space-6);
+}
+.kolumne-kopf h1 { font-size: var(--size-58); }
+.kolumne-kopf .lv-lead { margin-top: var(--space-6); }
+
+.kolumne-signatur {
+  display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap;
+  margin-top: var(--space-8); padding-top: var(--space-5);
+  border-top: var(--rule-weight-strong) solid var(--border-strong);
+}
+.kolumne-signatur .ks-strich { width: 34px; height: 3px; background: var(--rot-500); flex: none; }
+.kolumne-signatur .ks-text { display: flex; flex-direction: column; gap: 2px; }
+.kolumne-signatur .ks-text b {
+  font-family: var(--font-display); font-size: var(--size-18); font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight); color: var(--text-strong);
+}
+.kolumne-signatur .ks-text span { font-family: var(--font-ui); font-size: var(--size-13); color: var(--text-muted); }
+.kolumne-signatur .ks-datum {
+  margin-left: auto; font-family: var(--font-mono); font-size: var(--size-11);
+  letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-muted);
+}
+
+.kolumne-text {
+  max-width: var(--container-narrow);
+  font-family: var(--font-serif); font-size: var(--size-21); line-height: var(--leading-relaxed);
+  color: var(--text-body);
+}
+.kolumne-text > p + p { margin-top: var(--space-6); }
+/* Der erste Absatz trägt die Kolumne an — etwas größer, ohne Schmuck-Initiale. */
+.kolumne-text > p:first-child { font-size: var(--size-25); line-height: 1.5; color: var(--text-strong); }
+.kolumne-text h2 { font-size: var(--size-25); margin: var(--space-9) 0 var(--space-5); }
+.kolumne-text a { color: var(--text-link); }
+
+.kolumne-echo {
+  max-width: var(--container-narrow); margin-top: var(--space-10);
+  background: var(--surface-sunken); border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card); padding: var(--space-7) var(--space-8);
+}
+.kolumne-echo p {
+  margin-top: var(--space-4); font-family: var(--font-serif); font-size: var(--size-16);
+  line-height: var(--leading-relaxed); color: var(--text-secondary);
+}
+.kolumne-weitere { margin-top: var(--space-12); }
+
+/* Startseiten-Band */
+.kolumne-band { background: var(--surface-inverse); margin: var(--space-12) 0; padding: var(--space-11) 0; }
+.kolumne-band .kb-inhalt { display: block; text-decoration: none; max-width: 820px; }
+.kolumne-band .kb-reihe {
+  display: block; font-family: var(--font-mono); font-size: var(--size-12); font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--rot-400);
+  margin-bottom: var(--space-5);
+}
+.kolumne-band h2 {
+  font-size: var(--size-47); font-weight: var(--weight-black); letter-spacing: var(--tracking-tightest);
+  line-height: var(--leading-snug); color: var(--text-inverse);
+}
+.kolumne-band .kb-inhalt:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.kolumne-band .kb-stand {
+  margin-top: var(--space-5); font-family: var(--font-serif); font-size: var(--size-21);
+  line-height: var(--leading-relaxed); color: var(--text-inverse-muted); max-width: 660px;
+}
+.kolumne-band .kb-signatur {
+  display: block; margin-top: var(--space-7); padding-top: var(--space-5);
+  border-top: 1px solid var(--border-inverse);
+  font-family: var(--font-mono); font-size: var(--size-11); letter-spacing: var(--tracking-wide);
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.52);
+}
+
+@media (max-width: 960px) {
+  .kolumne-kopf h1 { font-size: var(--size-38); }
+  .kolumne-text { font-size: var(--size-18); }
+  .kolumne-text > p:first-child { font-size: var(--size-21); }
+  .kolumne-signatur .ks-datum { margin-left: 0; width: 100%; }
+  .kolumne-band { padding: var(--space-10) 0; }
+  .kolumne-band h2 { font-size: var(--size-31); }
+  .kolumne-band .kb-stand { font-size: var(--size-18); }
+}

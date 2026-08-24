@@ -28,15 +28,22 @@ const STANDARD_MODELL = "claude-opus-4-8";
 
 const RESSORTS = ["Retail & Handel", "Tourismus & Gastronomie", "Smart City & Industrie", "KI-Strategie", "Digital Signage"];
 const FORMATE = ["Analyse", "Leitfaden", "Hintergrund", "Kommentar"];
+const KOLUMNE_RESSORT = "Kolumne";
 
 /* ── Redaktionsteam (KI-Autor:innen mit eigenen Stilprofilen) ── */
 async function ladeRedaktion() {
   return JSON.parse(await readFile(path.join(ROOT, "content", "redaktion.json"), "utf8"));
 }
 
-// Täglicher Wechsel: jeder Tag gehört einer anderen Stimme des Teams.
+// Täglicher Wechsel unter den KI-Stimmen. Menschliche Autor:innen (Kolumne)
+// werden von der Automation nie ausgewählt — sie schreiben selbst.
 function redakteurDesTages(team) {
-  return team[Math.floor(Date.now() / 86_400_000) % team.length];
+  const stimmen = team.filter((p) => !p.mensch);
+  return stimmen[Math.floor(Date.now() / 86_400_000) % stimmen.length];
+}
+
+export function kolumnistFinden(team) {
+  return team.find((p) => p.mensch) ?? null;
 }
 
 async function waehleRedakteur(name) {
@@ -133,10 +140,13 @@ export function pruefeBeitrag({ meta, body }) {
     warnungen.push(`Zahlen ohne Quellen- oder Platzhalter-Markierung: ${[...new Set(zahlen)].slice(0, 8).join(", ")} — jede Zahl braucht eine Quelle`);
   }
 
-  // Länge
+  // Länge — Kolumnen sind bewusst kürzer als Magazinbeiträge
+  const istKolumne = (meta.ressort ?? "") === "Kolumne";
   const worte = body.split(/\s+/).filter(Boolean).length;
-  if (worte < 350) warnungen.push(`Nur ${worte} Wörter — für einen Magazin-Beitrag knapp`);
-  if (worte > 1300) warnungen.push(`${worte} Wörter — für das Format sehr lang`);
+  const untergrenze = istKolumne ? 250 : 350;
+  const obergrenze = istKolumne ? 900 : 1300;
+  if (worte < untergrenze) warnungen.push(`Nur ${worte} Wörter — für ${istKolumne ? "eine Kolumne" : "einen Magazin-Beitrag"} knapp`);
+  if (worte > obergrenze) warnungen.push(`${worte} Wörter — für das Format sehr lang`);
 
   return { fehler, warnungen };
 }
@@ -317,6 +327,122 @@ STIMME: Du schreibst als „${redakteur.name}" (${redakteur.rolle}) — eine von
   return slug;
 }
 
+
+/* ── Kolumne ── */
+// Legt die Kolumne der Woche an. Ohne --stichpunkte entsteht eine leere Vorlage
+// zum Selberschreiben; mit --stichpunkte formuliert die KI daraus einen Rohtext
+// in Ihrer Haltung, den Sie überarbeiten.
+function naechsterWochentag(ziel) {
+  const heute = new Date();
+  const versatz = (ziel - heute.getDay() + 7) % 7;
+  const datum = new Date(heute.getTime() + versatz * 86_400_000);
+  return datum.toISOString().slice(0, 10);
+}
+
+const KOLUMNEN_SCHEMA = {
+  type: "object",
+  properties: {
+    titel: { type: "string", description: "Headline als Aussage, 3 bis 8 Wörter, kein Doppelpunkt-Muster" },
+    standfirst: { type: "string", description: "Genau ein Satz, der die Spannung benennt" },
+    body_markdown: { type: "string", description: "Kolumnentext in Markdown, Absätze durch Leerzeilen. Höchstens eine Zwischenüberschrift mit ##, meist gar keine. Keine Listen, keine Links." },
+  },
+  required: ["titel", "standfirst", "body_markdown"],
+  additionalProperties: false,
+};
+
+async function befehlKolumne(args) {
+  const team = await ladeRedaktion();
+  const autor = kolumnistFinden(team);
+  if (!autor) {
+    console.error("Keine menschliche Autorenstimme in content/redaktion.json hinterlegt.");
+    process.exit(1);
+  }
+  if (autor.name === "Ihr Name") {
+    console.error('Bitte zuerst den Namen in content/redaktion.json eintragen (Feld "name" der Kolumnen-Stimme).');
+    process.exit(1);
+  }
+
+  const datum = typeof args.datum === "string" ? args.datum : naechsterWochentag(autor.wochentag ?? 5);
+  const stichpunkte = typeof args.stichpunkte === "string" ? args.stichpunkte.trim() : "";
+  const thema = typeof args.thema === "string" ? args.thema.trim() : "";
+
+  let titel = thema || "Titel der Kolumne";
+  let standfirst = "Ein Satz, der die Spannung benennt.";
+  let text = `Hier steht Ihre Kolumne.\n\nSchreiben Sie, was Ihnen diese Woche aufgefallen ist — kritisch, aber freundlich und offen.\n`;
+
+  if (stichpunkte) {
+    const regeln = await contentFundamentals();
+    const system = `Du formulierst den Rohentwurf einer wöchentlichen Kolumne für „Land des Vorsprungs", das österreichische Fachmedium für Künstliche Intelligenz und Digital Signage.
+
+WICHTIG: Die Kolumne erscheint unter dem Namen einer realen Person (${autor.name}). Du schreibst keinen fertigen Text, sondern einen Rohentwurf aus deren Stichpunkten, den die Person anschließend überarbeitet und verantwortet. Bleibe deshalb eng an den Stichpunkten: Du formulierst aus, du erfindest keine Meinungen, keine Erlebnisse, keine Begegnungen und keine Beispiele, die nicht in den Stichpunkten stehen. Wo eine Anekdote oder ein Beleg fehlen würde, setze [Hier fehlt Ihr Beispiel] statt etwas zu erfinden.
+
+HALTUNG DER KOLUMNE: ${autor.haltung}
+
+REDAKTIONSREGELN (verbindlich):
+
+${regeln}
+
+FORM: 350 bis 600 Wörter — kürzer als ein Magazinbeitrag. Ich-Perspektive ist erlaubt und erwünscht, weil eine Person unterschreibt. Höchstens eine Zwischenüberschrift, meist keine. Der Schluss öffnet, statt abzuschließen: eine Frage, ein Einwand gegen die eigene These oder eine Einladung zur Gegenrede.`;
+
+    const client = new Anthropic();
+    process.stderr.write("Formuliere Rohentwurf aus Ihren Stichpunkten ");
+    const tick = setInterval(() => process.stderr.write("·"), 1500);
+    let nachricht;
+    try {
+      const stream = client.messages.stream({
+        model: typeof args.modell === "string" ? args.modell : STANDARD_MODELL,
+        max_tokens: 32000,
+        thinking: { type: "adaptive" },
+        system,
+        messages: [{ role: "user", content: `Stichpunkte für die Kolumne dieser Woche:\n${stichpunkte}${thema ? `\n\nGewünschter Titel oder Thema: ${thema}` : ""}` }],
+        output_config: { format: { type: "json_schema", schema: KOLUMNEN_SCHEMA } },
+      });
+      nachricht = await stream.finalMessage();
+    } catch (err) {
+      clearInterval(tick);
+      process.stderr.write("\n");
+      console.error(err instanceof Anthropic.AuthenticationError ? "Kein API-Zugang: ANTHROPIC_API_KEY in der .env prüfen." : err);
+      process.exit(1);
+    }
+    clearInterval(tick);
+    process.stderr.write("\n");
+    const entwurf = JSON.parse(nachricht.content.find((b) => b.type === "text")?.text ?? "{}");
+    titel = entwurf.titel;
+    standfirst = entwurf.standfirst;
+    text = entwurf.body_markdown.trim() + "\n";
+  }
+
+  const slug = `${datum}-kolumne-${slugify(titel)}`;
+  const datei = path.join(ARTIKEL_DIR, `${slug}.md`);
+  const kopf = [
+    "---",
+    `titel: ${titel}`,
+    `standfirst: ${standfirst}`,
+    `ressort: ${KOLUMNE_RESSORT}`,
+    `format: ${autor.kolumne ?? "Kolumne"}`,
+    `autor: ${autor.name}`,
+    `datum: ${datum}`,
+    "status: entwurf",
+    "tags: Kolumne",
+    "---",
+    "",
+  ].join("\n");
+  await writeFile(datei, kopf + text);
+
+  console.log(`\n✓ Kolumne angelegt: content/artikel/${slug}.md`);
+  console.log(`  Erscheint am: ${datum}`);
+  console.log(`  Titel:        ${titel}`);
+  if (stichpunkte) {
+    const { fehler, warnungen } = pruefeBeitrag({ meta: { titel, standfirst, ressort: KOLUMNE_RESSORT }, body: text });
+    if (fehler.length || warnungen.length) {
+      console.log("\nMarken-Prüfung:");
+      for (const f of fehler) console.log(`  ✗ ${f}`);
+      for (const w of warnungen) console.log(`  △ ${w}`);
+    }
+  }
+  console.log("\nJetzt überarbeiten — in der Datei oder bequem in der Verwaltung: npm run admin");
+}
+
 /* ── Automatischer Lauf aus dem Themenplan ── */
 const THEMENPLAN = path.join(ROOT, "content", "themenplan.md");
 
@@ -419,6 +545,9 @@ switch (befehl) {
   case "auto":
     await befehlAuto(args);
     break;
+  case "kolumne":
+    await befehlKolumne(args);
+    break;
   case "pruefen":
     await befehlPruefen(args._, Boolean(args.freigegeben));
     break;
@@ -430,6 +559,7 @@ switch (befehl) {
 
   npm run neu -- --thema "…" [--ressort "…"] [--format "…"] [--notizen "…"] [--redakteur "Name"]
   node tool/redaktion.mjs auto [--dry]   (oberstes offenes Thema aus dem Themenplan; leer → eigener Vorschlag)
+  npm run kolumne [-- --stichpunkte "…"] [--thema "…"] [--datum JJJJ-MM-TT]
   npm run pruefen [-- datei.md] [--freigegeben]
   npm run liste
 

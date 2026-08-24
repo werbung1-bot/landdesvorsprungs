@@ -79,10 +79,96 @@ function autorenKasten(a, team, rel = "../../") {
       </div>`;
 }
 
+
+/* ── Kolumne: eigene Form, ohne Symbolbild, mit Einladung zur Gegenrede ── */
+export const istKolumne = (a) => a.ressort === "Kolumne";
+
+function kolumnenSeite(a, articles, team) {
+  const rel = "../../";
+  const p = team.find((t) => t.name === a.autor);
+  const reihe = a.format || "Kolumne";
+  const weitere = articles.filter((x) => x.slug !== a.slug && istKolumne(x)).slice(0, 3);
+
+  return page({
+    rel,
+    current: "magazin",
+    title: `${a.titel} — ${reihe} · Land des Vorsprungs`,
+    description: a.standfirst || a.titel,
+    body: `
+<article class="wrap kolumne">
+  <nav class="breadcrumb" aria-label="Pfad">
+    <a href="${rel}magazin/index.html">Magazin</a>
+    <span class="sep">/</span>
+    <a href="${rel}magazin/index.html?thema=Kolumne">Kolumne</a>
+    <span class="sep">/</span>
+    <span class="current">${esc(reihe)}</span>
+  </nav>
+
+  <header class="kolumne-kopf">
+    <span class="kolumne-reihe">${esc(reihe)}</span>
+    <h1>${esc(a.titel)}</h1>
+    <p class="lv-lead">${esc(a.standfirst)}</p>
+    <div class="kolumne-signatur">
+      <span class="ks-strich" aria-hidden="true"></span>
+      <span class="ks-text">
+        <b>${esc(a.autor)}</b>
+        ${p ? `<span>${esc(p.bio.split(".")[0])}</span>` : ""}
+      </span>
+      <span class="ks-datum">${esc(a.datumText)} · ${esc(a.lesezeit)}</span>
+    </div>
+  </header>
+
+  <div class="kolumne-text">
+    ${a.html}
+  </div>
+
+  <aside class="kolumne-echo">
+    <span class="lv-kicker">Gegenrede</span>
+    <p>Sie sehen das anders? Diese Kolumne ist als Anfang eines Gesprächs gedacht, nicht als Schlusswort. Antworten erreichen die Redaktion über die <a href="${rel}netzwerk/index.html#partner">Netzwerk-Seite</a> — die überzeugendsten Einwände erscheinen hier.</p>
+  </aside>
+
+  ${
+    weitere.length
+      ? `<section class="kolumne-weitere">
+    <div class="lv-rule"></div>
+    <span class="lv-kicker" style="color: var(--text-muted); display:block; margin:var(--space-5) 0 var(--space-6)">Frühere Kolumnen</span>
+    <div class="grid-3">
+      ${weitere.map((x) => articleCard(x, rel)).join("\n      ")}
+    </div>
+  </section>`
+      : ""
+  }
+</article>
+
+<section class="wrap section">
+  ${newsletter({ light: true, title: "Den Zwischenruf nicht verpassen", description: "Der Vorsprung-Brief bündelt donnerstags die Woche — samt Hinweis auf die Kolumne." })}
+</section>`,
+    extraScript: newsletterScript,
+  });
+}
+
+function kolumnenBand(a, rel, team) {
+  const p = team.find((t) => t.name === a.autor);
+  const reihe = a.format || "Kolumne";
+  return `
+<section class="kolumne-band">
+  <div class="wrap">
+    <a class="kb-inhalt" href="${rel}artikel/${a.slug}/index.html">
+      <span class="kb-reihe">${esc(reihe)} · Die Kolumne</span>
+      <h2>${esc(a.titel)}</h2>
+      <p class="kb-stand">${esc(a.standfirst)}</p>
+      <span class="kb-signatur">${esc(a.autor)}${p ? ` · ${esc(p.rolle)}` : ""} · ${esc(a.datumText)}</span>
+    </a>
+  </div>
+</section>`;
+}
+
 /* ── Seiten ── */
 
-function homePage(articles) {
+function homePage(alleFreigegeben, team) {
   const rel = "./";
+  const kolumne = alleFreigegeben.find(istKolumne);
+  const articles = alleFreigegeben.filter((a) => !istKolumne(a));
   const [lead, ...rest] = articles;
   const asideItems = rest.slice(0, 3);
   const gridItems = articles.slice(0, 3);
@@ -124,6 +210,8 @@ function homePage(articles) {
     ${gridItems.map((a) => articleCard(a, rel)).join("\n    ")}
   </div>
 </section>
+
+${kolumne ? kolumnenBand(kolumne, rel, team) : ""}
 
 <section class="wrap section">
   <div class="split-2">
@@ -207,6 +295,7 @@ function magazinPage(articles) {
 }
 
 function articlePage(a, articles, team) {
+  if (istKolumne(a)) return kolumnenSeite(a, articles, team);
   const rel = "../../";
   const others = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
   const badge = a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
@@ -367,6 +456,8 @@ function netzwerkPage() {
 
 function ueberPage(team) {
   const rel = "../";
+  const kolumnist = team.find((p) => p.mensch) ?? null;
+  const stimmen = team.filter((p) => !p.mensch);
   const body = `
 <section class="wrap section">
   ${sectionHeading({
@@ -397,17 +488,29 @@ function ueberPage(team) {
 <section class="wrap section" id="redaktion">
   ${sectionHeading({
     kicker: "Die Redaktion",
-    title: "Vier Stimmen, ein Regelwerk",
-    description: "Vier Autorenstimmen schreiben im täglichen Wechsel — jede mit eigenem Stil, alle nach denselben verbindlichen Redaktionsregeln.",
+    title: "Wer hier schreibt",
+    description: "Eine wöchentliche Kolumne aus der Feder des Herausgebers, dazu vier Autorenstimmen für das tägliche Magazin — jede mit eigenem Stil, alle nach denselben verbindlichen Redaktionsregeln.",
   })}
   <div style="max-width: var(--container-narrow); margin-top: var(--space-7)">
     ${note(
       "Wie wir arbeiten",
-      "Die Textentwürfe dieser Autorenstimmen entstehen KI-gestützt. Kein Beitrag erscheint automatisch: Jeder Text wird vor der Veröffentlichung von der menschlichen Redaktion geprüft, redigiert und freigegeben — sie trägt die redaktionelle Verantwortung für alles, was hier steht."
+      `Die Kolumne „${esc(kolumnist?.kolumne ?? "Zwischenruf")}" schreibt ${esc(kolumnist?.name ?? "der Herausgeber")} selbst. Die Textentwürfe der übrigen Autorenstimmen entstehen KI-gestützt. Kein Beitrag erscheint automatisch: Jeder Text wird vor der Veröffentlichung von der Redaktion geprüft, redigiert und freigegeben — sie trägt die redaktionelle Verantwortung für alles, was hier steht.`
     )}
   </div>
-  <div class="grid-3" style="grid-template-columns: repeat(2, 1fr); margin-top: var(--space-9)">
-    ${team
+  ${
+    kolumnist
+      ? `<div style="margin-top: var(--space-9); padding-top: var(--space-5); border-top: var(--rule-weight-strong) solid var(--border-accent)">
+    <span class="lv-kicker">${esc(kolumnist.kolumne ?? "Kolumne")} · wöchentlich</span>
+    <h3 style="font-size: var(--size-31); margin-top: var(--space-3)">${esc(kolumnist.name)}</h3>
+    <p style="margin-top: var(--space-4); font-family: var(--font-serif); font-size: var(--size-18); line-height: var(--leading-relaxed); color: var(--text-secondary); max-width: 640px">${esc(kolumnist.bio)}</p>
+    <p style="margin-top: var(--space-4); font-family: var(--font-ui); font-size: var(--size-13); color: var(--text-muted); max-width: 640px">Haltung der Kolumne: ${esc(kolumnist.haltung ?? "")}</p>
+  </div>`
+      : ""
+  }
+
+  <span class="lv-kicker" style="color: var(--text-muted); display: block; margin-top: var(--space-11)">Die Stimmen des Magazins</span>
+  <div class="grid-3" style="grid-template-columns: repeat(2, 1fr); margin-top: var(--space-6)">
+    ${stimmen
       .map(
         (p) => `
     <div style="border-top: 1px solid var(--border-hairline); padding-top: var(--space-5)">
@@ -498,7 +601,7 @@ async function build() {
   await writeFile(path.join(DIST, "assets", "bilder", "podcast-artwork.svg"), podcastArtwork());
 
   const pages = [
-    ["index.html", homePage(articles)],
+    ["index.html", homePage(articles, team)],
     ["magazin/index.html", magazinPage(articles)],
     ["podcast/index.html", podcastPage()],
     ["netzwerk/index.html", netzwerkPage()],

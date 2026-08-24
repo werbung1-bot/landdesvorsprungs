@@ -13,7 +13,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { esc, parseArticleFile } from "../scripts/markdown.mjs";
-import { loadArticles, istFreigegeben, vorschauSeite } from "../scripts/build.mjs";
+import { loadArticles, istFreigegeben, istKolumne, vorschauSeite } from "../scripts/build.mjs";
 import { pruefeBeitrag } from "./redaktion.mjs";
 
 const ausfuehren = promisify(execFile);
@@ -52,6 +52,31 @@ async function offeneAenderungen() {
 
 async function bauen() {
   return ausfuehren("node", ["scripts/build.mjs"], { cwd: ROOT });
+}
+
+/* ── Kolumne der Woche ── */
+const TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+
+// Kalenderwoche nach ISO 8601 — zwei Kolumnen derselben Woche gelten als dieselbe Ausgabe.
+function kalenderwoche(datum) {
+  const d = new Date(Date.UTC(datum.getFullYear(), datum.getMonth(), datum.getDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const jahresbeginn = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return `${d.getUTCFullYear()}-${Math.ceil(((d - jahresbeginn) / 86400000 + 1) / 7)}`;
+}
+
+function kolumnenStand(alle, kolumnist) {
+  if (!kolumnist) return null;
+  const dieseWoche = kalenderwoche(new Date());
+  const kolumnen = alle.filter(istKolumne);
+  const aktuell = kolumnen.find((a) => a.datum && kalenderwoche(new Date(a.datum)) === dieseWoche);
+  return {
+    kolumnist,
+    tag: TAGE[kolumnist.wochentag ?? 5],
+    reihe: kolumnist.kolumne ?? "Kolumne",
+    aktuell,
+    letzte: kolumnen.filter(istFreigegeben)[0] ?? null,
+  };
 }
 
 /* ── Ansicht ── */
@@ -112,6 +137,14 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #0b5fff; outline-
 .zeile .d { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #6b7783; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 .zeile .rest { margin-left: auto; display: flex; gap: 8px; }
 .leer { font-family: Georgia, serif; font-size: 16px; color: #6b7783; padding: 8px 0 20px; }
+.kolumne-streifen { background: #0c1013; color: #fbfaf8; border-radius: 5px; padding: 22px 24px; margin: 0 0 40px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.kolumne-streifen .ks-reihe { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #f4425f; display: block; margin-bottom: 6px; }
+.kolumne-streifen .ks-haupt { flex: 1; min-width: 260px; }
+.kolumne-streifen .ks-titel { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.kolumne-streifen .ks-unter { display: block; font-family: Georgia, serif; font-size: 14px; line-height: 1.5; color: #9aa6b1; margin-top: 6px; }
+.kolumne-streifen .knopf.k-inv { background: #fbfaf8; color: #0c1013; }
+.kolumne-streifen .knopf.k-inv:hover { background: #fff; }
+.kolumne-streifen code { background: rgba(255,255,255,.1); padding: 2px 6px; border-radius: 3px; font-size: 12px; }
 .fuss { margin-top: 56px; padding-top: 16px; border-top: 1px solid #e3e0d9; font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #98a3ae; }
 `;
 
@@ -155,7 +188,7 @@ function entwurfsKarte(a, team) {
   </div>
   <h3>${esc(a.titel)}</h3>
   <p class="stand">${esc(a.standfirst)}</p>
-  ${pruefBericht({ titel: a.titel, standfirst: a.standfirst }, roh)}
+  ${pruefBericht({ titel: a.titel, standfirst: a.standfirst, ressort: a.ressort }, roh)}
   <div class="reihe">
     <button class="knopf k-primaer" onclick="freigeben('${a.slug}', this)">Freigeben und veröffentlichen</button>
     <a class="knopf k-rand" href="/vorschau/${a.slug}/" target="_blank" rel="noopener">Vorschau im Layout</a>
@@ -184,7 +217,38 @@ function entwurfsKarte(a, team) {
 </article>`;
 }
 
-function seite({ entwuerfe, freigegeben, verworfen, team, offen }) {
+function kolumnenStreifen(k) {
+  const offenerName = k.kolumnist.name === "Ihr Name";
+  if (offenerName) {
+    return `<div class="kolumne-streifen">
+      <span class="ks-haupt">
+        <span class="ks-reihe">${esc(k.reihe)} · Ihre Kolumne</span>
+        <span class="ks-titel">Noch fehlt Ihr Name</span>
+        <span class="ks-unter">Tragen Sie ihn in <code>content/redaktion.json</code> ein (Feld „name“ der Kolumnen-Stimme), dann steht die wöchentliche Kolumne bereit.</span>
+      </span>
+    </div>`;
+  }
+  if (k.aktuell) {
+    const fertig = k.aktuell.status === "veröffentlicht";
+    return `<div class="kolumne-streifen">
+      <span class="ks-haupt">
+        <span class="ks-reihe">${esc(k.reihe)} · Diese Woche</span>
+        <span class="ks-titel">${esc(k.aktuell.titel)}</span>
+        <span class="ks-unter">${fertig ? "Veröffentlicht." : "Entwurf liegt vor — unten zur Freigabe."}</span>
+      </span>
+      <a class="knopf k-inv" href="/vorschau/${k.aktuell.slug}/" target="_blank" rel="noopener">Ansehen</a>
+    </div>`;
+  }
+  return `<div class="kolumne-streifen">
+    <span class="ks-haupt">
+      <span class="ks-reihe">${esc(k.reihe)} · Diese Woche</span>
+      <span class="ks-titel">Ihre Kolumne fehlt noch</span>
+      <span class="ks-unter">Erscheint ${esc(k.tag)}s. Anlegen mit <code>npm run kolumne</code> — leere Vorlage zum Selberschreiben, oder <code>npm run kolumne -- --stichpunkte "…"</code> für einen Rohentwurf aus Ihren Notizen.</span>
+    </span>
+  </div>`;
+}
+
+function seite({ entwuerfe, freigegeben, verworfen, team, offen, kolumne }) {
   return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -217,6 +281,8 @@ function seite({ entwuerfe, freigegeben, verworfen, team, offen }) {
   </div>`
       : ""
   }
+
+  ${kolumne ? kolumnenStreifen(kolumne) : ""}
 
   <section class="abschnitt">
     <div class="titelzeile"><span class="kicker">Zur Freigabe</span><h2>Entwürfe</h2></div>
@@ -353,6 +419,7 @@ const server = createServer(async (req, res) => {
         verworfen: alle.filter((a) => a.status === "verworfen"),
         team,
         offen: await offeneAenderungen(),
+        kolumne: kolumnenStand(alle, team.find((p) => p.mensch) ?? null),
       });
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
       return res.end(html);

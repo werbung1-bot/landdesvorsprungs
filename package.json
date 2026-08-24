@@ -11,7 +11,8 @@
     "pruefen": "node tool/redaktion.mjs pruefen",
     "liste": "node tool/redaktion.mjs liste",
     "admin": "node tool/admin.mjs",
-    "auto": "node tool/redaktion.mjs auto"
+    "auto": "node tool/redaktion.mjs auto",
+    "kolumne": "node tool/redaktion.mjs kolumne"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.70.0"
