@@ -1,7 +1,10 @@
-# Automatischer Redaktionslauf: erzeugt täglich früh einen KI-Entwurf
-# aus content/themenplan.md, committet ihn und veröffentlicht die Website neu.
+# Automatischer Redaktionslauf: erzeugt täglich früh einen Textentwurf
+# aus content/themenplan.md und legt ihn im Repository ab.
+#
+# Der Entwurf geht NICHT online: Er wartet in der Redaktions-Verwaltung
+# (npm run admin) auf Ihre Freigabe. Erst danach erscheint er auf der Website.
 # Manuell startbar — dann optional mit freiem Thema statt Themenplan.
-name: Redaktion — automatischer Entwurf
+name: Redaktion — täglicher Entwurf
 
 on:
   schedule:
@@ -56,14 +59,8 @@ jobs:
           if git diff --staged --quiet; then
             echo "Keine Änderungen — kein Commit."
           else
-            git commit -m "Redaktion: automatischer KI-Entwurf"
+            git commit -m "Redaktion: neuer Entwurf (wartet auf Freigabe)"
             git push
           fi
-
-  veroeffentlichen:
-    needs: entwurf
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/deploy.yml
+      - name: Hinweis
+        run: echo "Entwurf liegt bereit. Freigabe in der Redaktions-Verwaltung: npm run admin" >> "$GITHUB_STEP_SUMMARY"

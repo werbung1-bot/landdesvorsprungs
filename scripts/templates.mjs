@@ -121,7 +121,7 @@ const metaLine = (a) => `
 export function articleCard(a, rel, { layout = "stack", standfirst = true } = {}) {
   const cls = layout === "feature" ? " article-card--feature" : layout === "row" ? " article-card--row" : "";
   const ratio = layout === "feature" ? "16 / 9" : layout === "row" ? "4 / 3" : "3 / 2";
-  const badge = a.status === "entwurf" ? `<span class="badge badge--warning">KI-Entwurf</span>` : a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
+  const badge = a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
   return `
 <a class="article-card${cls}" href="${rel}artikel/${a.slug}/index.html" data-ressort="${esc(a.ressort)}">
   ${mediaFrame({ ratio, src: a.foto ? `${rel}assets/fotos/${a.foto.datei}` : `${rel}assets/bilder/${a.slug}.svg`, alt: a.foto?.alt ?? "" })}

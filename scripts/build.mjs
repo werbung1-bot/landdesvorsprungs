@@ -11,7 +11,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 
 /* ── Inhalte laden ── */
-async function loadArticles() {
+// Lädt alle Beiträge samt Status. Die Website rendert nur freigegebene —
+// Entwürfe sind ausschließlich in der Redaktions-Verwaltung sichtbar.
+export async function loadArticles() {
   const dir = path.join(ROOT, "content", "artikel");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".md")).sort().reverse();
   const articles = [];
@@ -37,16 +39,15 @@ async function loadArticles() {
       bild: meta.bild ?? "",
       lesezeit: readingTime(body),
       html: markdownToHtml(body),
+      rohtext: body,
+      meta,
     });
   }
-  // Neueste zuerst; bei gleichem Datum stehen veröffentlichte Beiträge vor Entwürfen.
-  return articles.sort(
-    (a, b) =>
-      b.datum.localeCompare(a.datum) ||
-      (a.status === "veröffentlicht" ? 0 : 1) - (b.status === "veröffentlicht" ? 0 : 1) ||
-      a.slug.localeCompare(b.slug)
-  );
+  // Neueste zuerst; bei gleichem Datum entscheidet der Slug.
+  return articles.sort((a, b) => b.datum.localeCompare(a.datum) || a.slug.localeCompare(b.slug));
 }
+
+export const istFreigegeben = (a) => a.status === "veröffentlicht";
 
 /* ── Bildzuweisung: kuratierter Fotopool, deterministisch je Ressort ── */
 function fotosZuweisen(articles, manifest) {
@@ -67,14 +68,14 @@ function fotosZuweisen(articles, manifest) {
 
 const bildPfad = (a, rel) => (a.foto ? `${rel}assets/fotos/${a.foto.datei}` : `${rel}assets/bilder/${a.slug}.svg`);
 
-function autorenKasten(a, team) {
+function autorenKasten(a, team, rel = "../../") {
   const p = team.find((t) => t.name === a.autor);
   if (!p) return "";
   return `
       <div style="border-top: var(--rule-weight-strong) solid var(--border-strong); padding-top: var(--space-5); margin-top: var(--space-9)">
         <span class="lv-kicker" style="color: var(--text-muted)">Über ${esc(p.anrede)}</span>
         <p style="margin-top: var(--space-4); font-family: var(--font-ui); font-size: var(--size-14); color: var(--text-body)"><strong>${esc(p.name)}</strong> · ${esc(p.rolle)}</p>
-        <p style="margin-top: var(--space-3); font-family: var(--font-serif); font-size: var(--size-14); line-height: var(--leading-relaxed); color: var(--text-secondary)">${esc(p.bio)} Die Beiträge dieser Stimme entstehen KI-gestützt nach den Redaktionsregeln des Hauses und werden vor einer Veröffentlichung redaktionell geprüft.</p>
+        <p style="margin-top: var(--space-3); font-family: var(--font-serif); font-size: var(--size-14); line-height: var(--leading-relaxed); color: var(--text-secondary)">${esc(p.bio)} <a href="${rel}ueber/index.html#redaktion">Wie diese Redaktion arbeitet</a></p>
       </div>`;
 }
 
@@ -209,14 +210,6 @@ function articlePage(a, articles, team) {
   const rel = "../../";
   const others = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
   const badge = a.format ? `<span class="badge">${esc(a.format)}</span>` : "";
-  const entwurfBadge = a.status === "entwurf" ? `<span class="badge badge--warning">KI-Entwurf</span>` : "";
-  const entwurfNote =
-    a.status === "entwurf"
-      ? note(
-          "KI-generierter Entwurf",
-          "Dieser Beitrag wurde automatisiert erstellt" + (a.generator ? ` (${a.generator})` : "") + ". Fakten, Namen und Zahlen sind nicht verifiziert und vor einer Veröffentlichung redaktionell zu prüfen."
-        )
-      : "";
 
   const body = `
 <article class="wrap section">
@@ -231,7 +224,6 @@ function articlePage(a, articles, team) {
     <div class="ah-top">
       <span class="lv-kicker">${esc(a.ressort)}</span>
       ${badge}
-      ${entwurfBadge}
     </div>
     <h1>${esc(a.titel)}</h1>
     <p class="lv-lead">${esc(a.standfirst)}</p>
@@ -239,8 +231,6 @@ function articlePage(a, articles, team) {
       <span>${esc(a.autor)} · ${esc(a.datumText)} · ${esc(a.lesezeit)}</span>
     </div>
   </header>
-
-  ${entwurfNote}
 
   <div style="margin-top: var(--space-8)">
     ${mediaFrame({ ratio: "16 / 7", src: bildPfad(a, rel), alt: a.foto?.alt ?? "" })}
@@ -404,12 +394,18 @@ function ueberPage(team) {
   </div>
 </section>
 
-<section class="wrap section">
+<section class="wrap section" id="redaktion">
   ${sectionHeading({
     kicker: "Die Redaktion",
     title: "Vier Stimmen, ein Regelwerk",
-    description: "Die Beiträge dieses Mediums entstehen KI-gestützt: Vier klar gekennzeichnete KI-Autor:innen schreiben im täglichen Wechsel — jede Stimme mit eigenem Stil, alle nach denselben verbindlichen Redaktionsregeln. Geprüft und verantwortet werden Veröffentlichungen von der menschlichen Redaktion.",
+    description: "Vier Autorenstimmen schreiben im täglichen Wechsel — jede mit eigenem Stil, alle nach denselben verbindlichen Redaktionsregeln.",
   })}
+  <div style="max-width: var(--container-narrow); margin-top: var(--space-7)">
+    ${note(
+      "Wie wir arbeiten",
+      "Die Textentwürfe dieser Autorenstimmen entstehen KI-gestützt. Kein Beitrag erscheint automatisch: Jeder Text wird vor der Veröffentlichung von der menschlichen Redaktion geprüft, redigiert und freigegeben — sie trägt die redaktionelle Verantwortung für alles, was hier steht."
+    )}
+  </div>
   <div class="grid-3" style="grid-template-columns: repeat(2, 1fr); margin-top: var(--space-9)">
     ${team
       .map(
@@ -454,10 +450,31 @@ function legalPage({ slug, title, fields }) {
   });
 }
 
+/* ── Vorschau einzelner Beiträge (für die Redaktions-Verwaltung) ── */
+export async function vorschauSeite(slug) {
+  const alle = await loadArticles();
+  const manifest = JSON.parse(await readFile(path.join(ROOT, "site", "fotos", "manifest.json"), "utf8"));
+  const team = JSON.parse(await readFile(path.join(ROOT, "content", "redaktion.json"), "utf8"));
+  fotosZuweisen(alle, manifest);
+  const beitrag = alle.find((a) => a.slug === slug);
+  if (!beitrag) return null;
+  // Seitenspalte aus freigegebenen Beiträgen, damit die Vorschau der späteren Seite entspricht
+  return articlePage(beitrag, [beitrag, ...alle.filter(istFreigegeben)], team);
+}
+
 /* ── Build ── */
 async function build() {
   const started = Date.now();
-  const articles = await loadArticles();
+  const alle = await loadArticles();
+  const articles = alle.filter(istFreigegeben);
+  const offen = alle.length - articles.length;
+
+  if (!articles.length) {
+    console.error("✗ Kein freigegebener Beitrag vorhanden — die Website hätte keine Inhalte.");
+    console.error("  Beiträge in der Redaktions-Verwaltung freigeben: npm run admin");
+    process.exit(1);
+  }
+
   const manifest = JSON.parse(await readFile(path.join(ROOT, "site", "fotos", "manifest.json"), "utf8"));
   const team = JSON.parse(await readFile(path.join(ROOT, "content", "redaktion.json"), "utf8"));
   fotosZuweisen(articles, manifest);
@@ -522,13 +539,15 @@ async function build() {
     await writeFile(target, html);
   }
 
-  console.log(`✓ ${pages.length} Seiten, ${articles.length} Beiträge → dist/ (${Date.now() - started} ms)`);
-  for (const a of articles) {
-    console.log(`  · ${a.status === "entwurf" ? "ENTWURF " : "         "}${a.slug}`);
-  }
+  console.log(`✓ ${pages.length} Seiten, ${articles.length} freigegebene Beiträge → dist/ (${Date.now() - started} ms)`);
+  for (const a of articles) console.log(`  · ${a.slug}`);
+  if (offen) console.log(`\n${offen} Beitrag/Beiträge warten auf Freigabe — ansehen mit: npm run admin`);
 }
 
-build().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Nur ausführen, wenn direkt gestartet (nicht beim Import aus der Verwaltung).
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  build().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -3,9 +3,9 @@ titel: Wenn die Kasse still bleibt
 standfirst: Selbstbedienung verspricht Tempo — doch was passiert an dem Punkt, an dem niemand mehr fragt, ob die Kundin weiterkommt?
 ressort: Retail & Handel
 format: Analyse
-autor: Redaktion (KI-Entwurf)
+autor: Milena Horvat
 datum: 2026-08-24
-status: entwurf
+status: veröffentlicht
 tags: Self-Checkout, POS, Kundenführung, Content-Automatisierung
 generator: claude-opus-4-8
 ---

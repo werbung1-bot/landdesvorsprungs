@@ -9,7 +9,9 @@
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
     "neu": "node tool/redaktion.mjs neu",
     "pruefen": "node tool/redaktion.mjs pruefen",
-    "liste": "node tool/redaktion.mjs liste"
+    "liste": "node tool/redaktion.mjs liste",
+    "admin": "node tool/admin.mjs",
+    "auto": "node tool/redaktion.mjs auto"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.70.0"

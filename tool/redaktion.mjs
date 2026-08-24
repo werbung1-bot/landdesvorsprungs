@@ -141,14 +141,20 @@ export function pruefeBeitrag({ meta, body }) {
   return { fehler, warnungen };
 }
 
-async function befehlPruefen(dateien) {
+async function befehlPruefen(dateien, nurFreigegebene = false) {
   const ziele = dateien.length
     ? dateien.map((d) => path.resolve(d))
     : (await readdir(ARTIKEL_DIR)).filter((f) => f.endsWith(".md")).map((f) => path.join(ARTIKEL_DIR, f));
 
   let fehlerGesamt = 0;
+  let uebersprungen = 0;
   for (const datei of ziele) {
     const geparst = parseArticleFile(await readFile(datei, "utf8"));
+    // Auf der Website landen nur freigegebene Beiträge — der Deploy prüft daher nur diese.
+    if (nurFreigegebene && (geparst.meta.status ?? "entwurf").toLowerCase() !== "veröffentlicht") {
+      uebersprungen++;
+      continue;
+    }
     const { fehler, warnungen } = pruefeBeitrag(geparst);
     fehlerGesamt += fehler.length;
     const status = fehler.length ? "FEHLER" : warnungen.length ? "WARNUNG" : "OK";
@@ -156,6 +162,7 @@ async function befehlPruefen(dateien) {
     for (const f of fehler) console.log(`  ✗ ${f}`);
     for (const w of warnungen) console.log(`  △ ${w}`);
   }
+  if (uebersprungen) console.log(`\n(${uebersprungen} unveröffentlichte Beiträge übersprungen)`);
   console.log("");
   if (fehlerGesamt) process.exit(1);
 }
@@ -398,11 +405,14 @@ async function befehlListe() {
   console.log("");
 }
 
-/* ── Einstieg ── */
+/* ── Einstieg (nur bei direktem Aufruf, nicht beim Import aus der Verwaltung) ── */
+const direktGestartet = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const args = parseArgs(process.argv.slice(3));
-const befehl = process.argv[2];
+const befehl = direktGestartet ? process.argv[2] : "__import__";
 
 switch (befehl) {
+  case "__import__":
+    break;
   case "neu":
     await befehlNeu(args);
     break;
@@ -410,7 +420,7 @@ switch (befehl) {
     await befehlAuto(args);
     break;
   case "pruefen":
-    await befehlPruefen(args._);
+    await befehlPruefen(args._, Boolean(args.freigegeben));
     break;
   case "liste":
     await befehlListe();
@@ -420,7 +430,7 @@ switch (befehl) {
 
   npm run neu -- --thema "…" [--ressort "…"] [--format "…"] [--notizen "…"] [--redakteur "Name"]
   node tool/redaktion.mjs auto [--dry]   (oberstes offenes Thema aus dem Themenplan; leer → eigener Vorschlag)
-  npm run pruefen [-- datei.md]
+  npm run pruefen [-- datei.md] [--freigegeben]
   npm run liste
 
 Ressorts: ${RESSORTS.join(" · ")}

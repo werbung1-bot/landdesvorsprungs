@@ -3,7 +3,7 @@ titel: Wenn der Touchpoint nicht für alle erreichbar ist
 standfirst: Ein interaktiver Screen, den ein Teil Ihres Publikums nicht bedienen kann, ist kein Touchpoint, sondern eine Hürde mit Bildschirm.
 ressort: Digital Signage
 format: Leitfaden
-autor: Redaktion (KI-Entwurf)
+autor: Tobias Lengauer
 datum: 2026-08-10
 status: entwurf
 tags: Barrierefreiheit, Interaktion, Kioske, EAA
